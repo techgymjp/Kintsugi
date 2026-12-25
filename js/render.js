@@ -1,8 +1,8 @@
 // 描画（WebGL2 を直接使う。外部ライブラリなし）
-import { CFG } from './config.js';
-import * as S from './shaders.js';
-import { TMAX } from './plate.js';
-import { PN } from './vessels.js';
+import { CFG } from './config.js?v=da714edd';
+import * as S from './shaders.js?v=da714edd';
+import { TMAX } from './plate.js?v=da714edd';
+import { PN } from './vessels.js?v=da714edd';
 
 const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

@@ -5,6 +5,7 @@
 遊ぶ場所：https://techgymjp.github.io/Kintsugi/
 
 - 組み立て作業は不要。`main` をそのまま GitHub Pages で公開する（Settings → Pages → Deploy from a branch → `main` / `/ (root)`）
+- **公開の前に `node tools/stamp.mjs` を実行する**（読み込み先に版の印を付ける。忘れると、ブラウザに残った前の版と混ざって壊れる）
 - 手元で動かす時は `python3 -m http.server 8123`
 
 | 場所 | 内容 |

@@ -1,11 +1,11 @@
-import { CFG } from './config.js';
-import { Piece, smooth, d3 } from './plate.js';
-import { VESSELS, byId, PN } from './vessels.js';
-import { shatter, sample } from './cracks.js';
-import { Renderer, pose, turn } from './render.js';
-import * as Shelf from './shelf.js';
-import * as A from './audio.js';
-import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js';
+import { CFG } from './config.js?v=da714edd';
+import { Piece, smooth, d3 } from './plate.js?v=da714edd';
+import { VESSELS, byId, PN } from './vessels.js?v=da714edd';
+import { shatter, sample } from './cracks.js?v=da714edd';
+import { Renderer, pose, turn } from './render.js?v=da714edd';
+import * as Shelf from './shelf.js?v=da714edd';
+import * as A from './audio.js?v=da714edd';
+import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=da714edd';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], TAU = Math.PI * 2;
