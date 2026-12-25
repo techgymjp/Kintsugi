@@ -1,0 +1,62 @@
+Goldener Pinselstrich Kintsugi
+Fahre die Risse nach und stäube Gold auf, bevor der Lack trocknet.
+Anschnippen, zerbrechen|Die Risse nachfahren|Gold, bevor es trocknet|Pusten, und Gold erscheint|Jede Linie hat einen Namen|Dein eigenes Regal
+Goldener Pinselstrich ist ein 3D-Spiel über das Reparieren zerbrochener Keramik, inspiriert von Kintsugi. Schnippe ein Gefäß an, bis es zerbricht, fahre die Risse mit dem Pinsel nach und stäube Goldpulver auf, bevor der Lack trocknet. Wische dann kräftig das lose Pulver weg und sieh zu, wie die goldenen Linien erscheinen.
+Kintsugi ist das japanische Handwerk, Keramik mit Lack und Gold zu reparieren. Der Bruch wird dabei Teil des Stücks. Hier wird daraus ein Zeichenrätsel für einen Finger.
+
+■ VIER EINFACHE GESTEN
+1. Schnippen: Zerbrich das Gefäß. Ort und Kraft formen die Risse, darum ist kein Bruch wie der andere.
+2. Nachfahren: Trage Lack auf jeden Riss auf.
+3. Reiben: Stäube Goldpulver hin und her auf.
+4. Wischen: Blase das lose Pulver weg und lege das Gold frei.
+
+■ DER LACK TROCKNET IN ETWA 12 SEKUNDEN
+Er trocknet zuerst dort, wo du begonnen hast. Wo der Glanz weg ist, haftet kein Gold mehr. Schnell gezogen wird die Linie dünn. Hältst du an, sammelt sich der Lack. Gold haftet auch neben dem Riss, und nichts lässt sich löschen. Arbeitest du sorgfältig oder schnell?
+
+■ EIN RÄTSEL IN EINEM ZUG
+Jedes Absetzen des Pinsels zählt als neuer Strich. Der Bildschirm zeigt die kleinste mögliche Zahl. Plane also deinen Weg: Wo fängst du an, welchem Zweig folgst du zuerst? Wer Ein-Linien-Rätsel, Linien verbinden, Labyrinthe oder Denkspiele mag, findet in jedem Riss eine neue Aufgabe.
+
+■ ZEHN KERAMIKSTÜCKE ZUM RESTAURIEREN
+• {v_dish}: flach und einfach, gut für den Anfang
+• {v_bowl}: Risse innen und außen
+• {v_cup}: Linien, die um die Seite laufen
+• {v_flask}: schmaler Hals, runder Bauch
+• {v_platter}: mehr Scherben, mehr Zweige
+• {v_teabowl}: weite Öffnung, grüne Glasur
+• {v_soba}: weiß mit blauen Streifen
+• {v_vase}: enger Hals, breite Schultern
+• {v_jar}: voller, runder Bauch
+• {v_basin}: weit und tief
+Wische über den Tisch, um runde Stücke zu drehen. Beim Zeichnen drehen sie sich auch von selbst.
+
+■ KERAMIK FAST ZUM ANFASSEN
+Glänzende Glasur, feines Craquelé, Holzmaserung, feuchter Lack und schwebender Goldstaub sind in 3D gezeichnet. Die Klänge von Bruch, Pinsel, Pulver und Gold wurden für dieses Spiel gemacht.
+
+■ JEDES STÜCK WIRD FERTIG
+Es gibt kein Game Over. Deine Linien erhalten einen Namen: {river}, {moon}, {mist}, {light}, {star} oder {dusk}. Auch mit schiefer Linie ist das Stück repariert und kommt in dein Regal. Von jedem Stück kannst du ein Bild teilen.
+
+■ {daily}
+Alle reparieren einmal am Tag das gleiche Stück mit den gleichen Rissen. Vergleiche Striche und Gold mit Freunden und spiele viele Tage in Folge.
+
+■ TIPPS FÜR EINE SAUBERE REPARATUR
+• Sieh dir die Risse erst an: Der Lack trocknet erst, wenn du beginnst.
+• Beginne am Ende eines Risses, um Striche zu sparen.
+• Gleiches Tempo ergibt eine gleichmäßige Linie.
+• Nicht zufrieden? Wähle „{redo}“ (bis zu 5-mal pro Stück, nicht beim {daily}).
+
+■ FÜR ALLE, DIE DAS MÖGEN
+• Kintsugi, Keramik, Töpfern und japanisches Kunsthandwerk
+• Zeichnen, Nachzeichnen und Ausmalen
+• Spiele zum Reparieren und Restaurieren
+• Ruhige Spiele ohne Kämpfe
+• Kurze tägliche Rätsel von etwa einer Minute
+
+■ LEICHT ZU SPIELEN
+• Hochformat, ein Finger
+• Kein Konto, keine Anmeldung
+• Offline spielbar (Werbung und Teilen brauchen Internet)
+• 20 Sprachen
+
+Echter Lack braucht mehr als einen Tag zum Aushärten. Die 12 Sekunden sind für das Spiel erfunden. Es ist von Kintsugi inspiriert und keine Anleitung für echte Reparaturen.
+
+Zerbrich ein Stück, nimm den Pinsel und zeichne deine erste goldene Linie.

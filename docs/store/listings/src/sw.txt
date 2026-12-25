@@ -1,0 +1,62 @@
+Mstari wa Dhahabu: Kintsugi
+Fuata nyufa kwa brashi, kisha nyunyiza dhahabu kabla rangi haijakauka.
+Dundo moja, kinavunjika|Fuata nyufa kwa brashi|Dhahabu kabla ya kukauka|Puliza, dhahabu ionekane|Kila mstari una jina|Rafu yako mwenyewe
+Mstari wa Dhahabu ni mchezo wa 3D wa kurekebisha vyombo vya udongo vilivyovunjika, uliotokana na sanaa ya kintsugi. Dunda chombo kwa kidole hadi kivunjike, fuata nyufa kwa brashi ukipaka rangi ya laka, kisha nyunyiza unga wa dhahabu kabla haijakauka. Baada ya hapo telezesha kwa nguvu ili kupuliza unga uliobaki, na utazame mistari ya dhahabu ikitokea.
+Kintsugi ni ufundi wa Kijapani wa kurekebisha vyombo vya kauri kwa laka na dhahabu, ili mahali palipovunjika pawe sehemu ya uzuri wa chombo. Hapa ufundi huo umekuwa fumbo la kuchora linalochezwa kwa kidole kimoja.
+
+■ HATUA NNE RAHISI
+1. Dunda: vunja chombo. Mahali na nguvu hubadilisha umbo la nyufa, kwa hiyo hakuna mpasuko unaofanana na mwingine.
+2. Fuata: paka laka kwenye kila ufa.
+3. Sugua: nyunyiza unga wa dhahabu upande hadi upande.
+4. Telezesha: puliza unga uliobaki na ufichue dhahabu.
+
+■ LAKA HUKAUKA KWA TAKRIBAN SEKUNDE 12
+Hukauka kuanzia pale ulipoanza, na dhahabu haishiki mahali ambapo mng’ao umepotea. Ukienda haraka, mstari huwa mwembamba. Ukisimama, laka hujikusanya. Dhahabu hushika pia mistari iliyotoka nje ya ufa, na hakuna kinachoweza kufutwa. Je, utachora kwa uangalifu au kwa haraka?
+
+■ FUMBO LA MSTARI MMOJA
+Kila unapoinua brashi, idadi ya mistari huongezeka. Skrini huonyesha idadi ndogo zaidi inayowezekana, kwa hiyo panga njia yako: uanzie wapi, na ufuate tawi lipi kwanza. Kama unapenda mafumbo ya mstari mmoja, kuunganisha mistari, njia za mzingile au michezo ya kufikiri, kila ufa mpya ni changamoto mpya.
+
+■ VYOMBO KUMI VYA KUREKEBISHA
+• {v_dish}: bapa na rahisi, inafaa kwa kuanza
+• {v_bowl}: nyufa ndani na nje
+• {v_cup}: mistari inayozunguka ubavuni
+• {v_flask}: shingo nyembamba na mwili wa mviringo
+• {v_platter}: vipande vingi na matawi mengi
+• {v_teabowl}: mdomo mpana na rangi ya kijani
+• {v_soba}: cheupe chenye mistari ya bluu
+• {v_vase}: mdomo mwembamba na mabega mapana
+• {v_jar}: tumbo la mviringo lililojaa
+• {v_basin}: pana na lenye kina
+Telezesha juu ya meza ili kuzungusha vyombo vya mviringo. Pia huzunguka vyenyewe unapochora.
+
+■ VYOMBO VYA 3D VINAVYOONEKANA HALISI
+Mng’ao wa glezi, nyufa ndogo za mapambo, mbao za meza, laka mbichi na vumbi la dhahabu linaloelea vyote vimechorwa kwa 3D. Sauti za kuvunjika, brashi, unga na dhahabu zilitengenezwa kwa ajili ya mchezo huu.
+
+■ KILA CHOMBO HUKAMILIKA
+Hakuna kushindwa. Mistari yako hupewa jina: {river}, {moon}, {mist}, {light}, {star} au {dusk}. Hata mstari ukiwa umepinda, chombo hukamilika na kuwekwa kwenye rafu yako. Unaweza kushiriki picha ya chombo chochote unachokipenda.
+
+■ {daily}
+Kila mtu hurekebisha chombo kilekile chenye nyufa zilezile, mara moja kwa siku. Linganisha idadi ya mistari na dhahabu na marafiki, na ucheze siku nyingi mfululizo.
+
+■ VIDOKEZO VYA KUREKEBISHA VIZURI
+• Tazama nyufa kwanza. Laka haikauki kabla hujaanza.
+• Anzia mwisho wa ufa ili kupunguza idadi ya mistari.
+• Tumia kasi ileile ili mstari uwe sawa.
+• Hujaridhika? Chagua "{redo}" (hadi mara 5 kwa kila chombo, isipokuwa {daily}).
+
+■ KWA WANAOPENDA
+• Kintsugi, kauri, ufinyanzi na sanaa za mikono za Kijapani
+• Michezo ya kuchora, kufuatisha mistari na kupaka rangi
+• Michezo ya kutengeneza na kukarabati vitu
+• Michezo tulivu isiyo na mapigano
+• Mafumbo mafupi ya kila siku ya takriban dakika moja
+
+■ RAHISI KUCHEZA
+• Skrini ya wima, kidole kimoja
+• Hakuna akaunti wala kuingia
+• Huchezwa bila intaneti (matangazo na kushiriki huhitaji intaneti)
+• Lugha 20
+
+Laka halisi huchukua zaidi ya siku moja kukauka na kuwa ngumu; sekunde 12 zilibuniwa kwa ajili ya mchezo. Huu ni mchezo uliotokana na kintsugi, si mwongozo wa ukarabati halisi.
+
+Vunja chombo kimoja, chukua brashi, na uchore mstari wako wa kwanza wa dhahabu.

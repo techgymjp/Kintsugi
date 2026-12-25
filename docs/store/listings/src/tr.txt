@@ -1,0 +1,62 @@
+Altın Fırça: Kintsugi Bulmaca
+Çatlakları fırçayla izle, lak kurumadan altın tozunu serp.
+Bir fiske, ve kırılır|Çatlakları izle|Lak kurumadan altın serp|Üfle, altın ortaya çıksın|Her çizginin bir adı var|Kendi rafını doldur
+Altın Fırça, kintsugi sanatından esinlenen bir 3D seramik onarma oyunudur. Bir fiskeyle seramiği kır, çatlakları fırçayla izleyerek lak sür ve lak kurumadan altın tozunu serp. Sonra güçlü bir hareketle fazla tozu üfle ve altın çizgilerin ortaya çıkışını izle.
+Kintsugi, kırık seramiği lak ve altınla onaran Japon el sanatıdır; kırık yeri eşyanın bir parçasına dönüşür. Burada bu sanat, tek parmakla oynanan bir çizim bulmacası oldu.
+
+■ DÖRT BASİT HAREKET
+1. Fiske vur: seramiği kır. Vurduğun yer ve güç çatlakları değiştirir, bu yüzden hiçbir kırık aynı olmaz.
+2. İzle: her çatlağa boydan boya lak sür.
+3. Ov: altın tozunu bir yandan öbür yana serp.
+4. Kaydır: fazla tozu üfle ve altını ortaya çıkar.
+
+■ LAK YAKLAŞIK 12 SANİYEDE KURUR
+Lak, başladığın yerden kurumaya başlar ve parlaklığı giden yere altın yapışmaz. Hızlı gidersen çizgi incelir. Durursan lak birikir. Altın, çatlağın dışına taşan çizgilere de yapışır ve hiçbir şey silinmez. Özenli mi olacaksın, hızlı mı?
+
+■ TEK ÇİZGİ BULMACASI
+Fırçayı her kaldırışında çizgi sayın bir artar. Ekranda mümkün olan en az sayı görünür; yolunu önceden planla: Nereden başlamalı, önce hangi dala gitmeli? Tek çizgi bulmacalarını, çizgi birleştirmeyi, labirentleri ve zekâ oyunlarını seviyorsan her yeni çatlak yeni bir sorudur.
+
+■ ONARILACAK ON SERAMİK
+• {v_dish}: düz ve kolay, başlangıç için uygun
+• {v_bowl}: içinde ve dışında çatlaklar
+• {v_cup}: yanından dolanan çizgiler
+• {v_flask}: ince boyun, yuvarlak gövde
+• {v_platter}: daha çok parça, daha çok dal
+• {v_teabowl}: geniş ağız, yeşil sır
+• {v_soba}: beyaz üstüne mavi çizgili
+• {v_vase}: dar ağız, geniş omuz
+• {v_jar}: dolgun ve yuvarlak gövde
+• {v_basin}: geniş ve derin
+Yuvarlak parçaları çevirmek için masayı kaydır. Sen çizerken kendiliğinden de dönerler.
+
+■ DOKUNACAK GİBİ GÖRÜNEN SERAMİK
+Parlak sır, ince çatlak dokusu, masanın ahşabı, ıslak lak ve havada uçuşan altın tozu 3D olarak çizildi. Kırılma, fırça, toz ve altın sesleri bu oyun için hazırlandı.
+
+■ HER PARÇA TAMAMLANIR
+Oyun sonu ekranı yok. Çizgilerin bir manzara adı alır: {river}, {moon}, {mist}, {light}, {star} ya da {dusk}. Çizgi eğri olsa bile parça onarılmış sayılır ve rafına yerleşir. İstediğin parçanın resmini paylaşabilirsin.
+
+■ {daily}
+Herkes günde bir kez aynı çatlakları olan aynı parçayı onarır. Çizgi sayını ve altın oranını arkadaşlarınla karşılaştır, art arda kaç gün oynayabildiğini gör.
+
+■ TEMİZ BİR ONARIM İÇİN İPUÇLARI
+• Önce çatlakları incele. Sen başlamadan lak kurumaz.
+• Çizgi sayısını azaltmak için çatlağın ucundan başla.
+• Düzgün bir çizgi için aynı hızda ilerle.
+• Sonucu beğenmedin mi? "{redo}" seçeneğini kullan (parça başına en çok 5 kez; {daily} hariç).
+
+■ BUNLARI SEVENLER İÇİN
+• Kintsugi, seramik, çömlekçilik ve Japon el sanatları
+• Çizim, çizgi izleme ve boyama oyunları
+• Tamir ve restorasyon oyunları
+• Dövüşsüz, sakin oyunlar
+• Yaklaşık bir dakikalık günlük bulmacalar
+
+■ OYNAMASI KOLAY
+• Dikey ekran, tek parmak
+• Hesap ve giriş gerekmez
+• Çevrimdışı oynanır (reklamlar ve paylaşım için internet gerekir)
+• 20 dil
+
+Gerçek lakın sertleşmesi bir günden uzun sürer; 12 saniye oyun için uyduruldu. Bu, kintsugiden esinlenen bir oyundur, gerçek onarım kılavuzu değildir.
+
+Bir parçayı kır, fırçayı al ve ilk altın çizgini çiz.

@@ -1,0 +1,62 @@
+Trazo de oro: puzle kintsugi
+Sigue las grietas con el pincel y esparce el oro antes de que se seque la laca.
+Un toque y se rompe|Sigue las grietas|Oro antes de que se seque|Sopla y aparece el oro|Cada línea tiene su nombre|Tu propio estante
+Trazo de oro es un juego 3D de reparar cerámica rota inspirado en el kintsugi. Rompe una pieza con un golpe del dedo, sigue las grietas con el pincel para aplicar laca y esparce polvo de oro antes de que se seque. Luego desliza con fuerza, sopla el polvo sobrante y mira cómo aparecen las líneas doradas.
+El kintsugi es el arte japonés de reparar la cerámica con laca y oro, para que la rotura forme parte de la pieza. Aquí se convierte en un puzle de dibujo que se juega con un solo dedo.
+
+■ CUATRO GESTOS SENCILLOS
+1. Golpea: rompe la pieza. El lugar y la fuerza cambian las grietas, así que nunca hay dos iguales.
+2. Traza: aplica la laca sobre cada grieta.
+3. Frota: esparce el polvo de oro de lado a lado.
+4. Desliza: sopla el polvo suelto y descubre el oro.
+
+■ LA LACA SE SECA EN UNOS 12 SEGUNDOS
+Se seca desde el punto donde empezaste, y el oro no se pega donde ya no hay brillo. Si vas rápido, la línea sale fina. Si te detienes, la laca se acumula. El oro también se pega a lo que se sale de la grieta, y nada se puede borrar. ¿Irás con cuidado o con prisa?
+
+■ UN PUZLE DE UN SOLO TRAZO
+Cada vez que levantas el pincel suma un trazo. La pantalla muestra el mínimo posible, así que planea la ruta: por dónde empezar y qué rama seguir. Si te gustan los puzles de una línea, unir líneas, los laberintos o los juegos mentales, cada grieta es un reto nuevo.
+
+■ DIEZ PIEZAS DE CERÁMICA PARA RESTAURAR
+• {v_dish}: lisa y fácil, ideal para empezar
+• {v_bowl}: grietas por dentro y por fuera
+• {v_cup}: líneas que rodean el lateral
+• {v_flask}: cuello fino y cuerpo redondo
+• {v_platter}: más trozos y más ramas
+• {v_teabowl}: boca ancha y esmalte verde
+• {v_soba}: blanco con rayas azules
+• {v_vase}: boca estrecha y hombros anchos
+• {v_jar}: cuerpo lleno y redondo
+• {v_basin}: amplia y profunda
+Desliza sobre la mesa para girar las piezas redondas. También giran solas mientras dibujas.
+
+■ CERÁMICA QUE CASI SE PUEDE TOCAR
+El brillo del esmalte, el craquelado fino, la madera de la mesa, la laca húmeda y el polvo de oro en el aire están dibujados en 3D. Los sonidos de la rotura, del pincel, del polvo y del oro se crearon para este juego.
+
+■ TODAS LAS PIEZAS SE TERMINAN
+No hay fin de partida. Tus líneas reciben el nombre de un paisaje: {river}, {moon}, {mist}, {light}, {star} o {dusk}. Aunque la línea salga torcida, la pieza queda reparada y pasa a tu estante. Puedes compartir una imagen de cualquiera.
+
+■ {daily}
+Cada día, todos reparan la misma pieza con las mismas grietas, una sola vez. Compara trazos y oro con tus amigos y mantén tu racha.
+
+■ CONSEJOS PARA UNA BUENA REPARACIÓN
+• Observa las grietas antes de empezar: la laca no se seca hasta que dibujas.
+• Empieza por el extremo de una grieta para ahorrar trazos.
+• Mantén la misma velocidad para una línea uniforme.
+• ¿No te convence? Elige «{redo}» (hasta 5 veces por pieza; no en {daily}).
+
+■ PARA QUIENES DISFRUTAN DE
+• El kintsugi, la cerámica, la alfarería y la artesanía japonesa
+• Los juegos de dibujar, calcar y colorear
+• Los juegos de reparar y restaurar objetos
+• Los juegos tranquilos y sin peleas
+• Los puzles diarios de un minuto
+
+■ FÁCIL DE JUGAR
+• Pantalla vertical y un solo dedo
+• Sin cuenta ni registro
+• Se juega sin conexión (los anuncios y compartir necesitan internet)
+• 20 idiomas
+
+La laca real tarda más de un día en endurecerse; los 12 segundos son una invención del juego. Es un juego inspirado en el kintsugi, no una guía para reparar piezas reales.
+
+Rompe una pieza, toma el pincel y dibuja tu primera línea de oro.

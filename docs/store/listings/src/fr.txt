@@ -1,0 +1,62 @@
+Trait d’or : puzzle kintsugi
+Suivez les fissures au pinceau et déposez l’or avant que la laque ne sèche.
+Un geste, et tout se brise|Suivez les fissures|L’or avant que ça sèche|Soufflez, l’or apparaît|Chaque ligne a un nom|Votre propre étagère
+Trait d’or est un jeu 3D de réparation de céramique inspiré du kintsugi. Brisez une pièce d’une pichenette, suivez les fissures au pinceau pour poser la laque, puis saupoudrez l’or avant qu’elle ne sèche. D’un geste vif, soufflez la poudre en trop et regardez apparaître les lignes dorées.
+Le kintsugi est l’art japonais de réparer la céramique avec de la laque et de l’or : la cassure devient une partie de l’objet. Ici, il devient un casse-tête de dessin qui se joue d’un seul doigt.
+
+■ QUATRE GESTES SIMPLES
+1. Pichenette : brisez la pièce. L’endroit et la force changent les fissures, aucune cassure ne se ressemble.
+2. Tracer : posez la laque sur chaque fissure.
+3. Frotter : saupoudrez l’or de gauche à droite.
+4. Balayer : soufflez la poudre libre et révélez l’or.
+
+■ LA LAQUE SÈCHE EN 12 SECONDES ENVIRON
+Elle sèche à partir de votre point de départ, et l’or ne tient plus là où le brillant a disparu. Un geste rapide donne une ligne fine. À l’arrêt, la laque s’accumule. L’or se fixe aussi hors de la fissure, et rien ne s’efface. Serez-vous soigneux ou rapide ?
+
+■ UN CASSE-TÊTE EN UN SEUL TRAIT
+Chaque fois que vous levez le pinceau, un trait de plus est compté. L’écran indique le minimum possible : à vous de prévoir le chemin, le point de départ et la branche à suivre. Si vous aimez les puzzles à une ligne, relier des lignes, les labyrinthes ou les jeux de réflexion, chaque fissure est un nouveau défi.
+
+■ DIX CÉRAMIQUES À RESTAURER
+• {v_dish} : plate et facile, idéale pour débuter
+• {v_bowl} : des fissures dedans et dehors
+• {v_cup} : des lignes qui font le tour
+• {v_flask} : un col fin et un corps rond
+• {v_platter} : plus de morceaux, plus de branches
+• {v_teabowl} : large ouverture, émail vert
+• {v_soba} : blanc à rayures bleues
+• {v_vase} : col étroit, épaules larges
+• {v_jar} : ventre plein et rond
+• {v_basin} : large et profond
+Glissez sur la table pour tourner les pièces rondes. Elles tournent aussi seules pendant que vous dessinez.
+
+■ UNE CÉRAMIQUE PRESQUE PALPABLE
+L’émail brillant, les fines craquelures, le bois de la table, la laque humide et la poussière d’or sont dessinés en 3D. Les sons de la cassure, du pinceau, de la poudre et de l’or ont été créés pour ce jeu.
+
+■ CHAQUE PIÈCE EST TERMINÉE
+Pas d’échec possible. Vos lignes reçoivent un nom : {river}, {moon}, {mist}, {light}, {star} ou {dusk}. Même avec un trait de travers, la pièce est réparée et rejoint votre étagère. Vous pouvez partager l’image de votre choix.
+
+■ {daily}
+Tout le monde répare la même pièce, avec les mêmes fissures, une fois par jour. Comparez vos traits et votre or entre amis, et jouez plusieurs jours de suite.
+
+■ CONSEILS POUR UNE BELLE RÉPARATION
+• Observez d’abord les fissures : la laque ne sèche pas avant votre premier trait.
+• Commencez au bout d’une fissure pour économiser des traits.
+• Gardez la même vitesse pour une ligne régulière.
+• Pas satisfait ? Choisissez « {redo} » (5 fois au plus par pièce, sauf {daily}).
+
+■ POUR CELLES ET CEUX QUI AIMENT
+• Le kintsugi, la céramique, la poterie et l’artisanat japonais
+• Les jeux de dessin, de tracé et de coloriage
+• Les jeux de réparation et de restauration
+• Les jeux calmes, sans combat
+• Les puzzles quotidiens d’une minute
+
+■ FACILE À JOUER
+• Écran vertical, un seul doigt
+• Ni compte ni connexion à un profil
+• Jouable hors ligne (publicités et partage demandent internet)
+• 20 langues
+
+La vraie laque met plus d’un jour à durcir ; les 12 secondes sont inventées pour le jeu. Ce jeu s’inspire du kintsugi, ce n’est pas un guide de réparation.
+
+Brisez une pièce, prenez le pinceau et tracez votre première ligne d’or.

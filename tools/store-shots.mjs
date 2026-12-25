@@ -13,7 +13,7 @@ const save = async (n, png) => {
 };
 const tick = ms => p.evaluate(ms => __g.tick(ms), ms), shot = async n => { await p.evaluate(() => __g.draw()); await p.waitForTimeout(550); await p.evaluate(() => __g.draw()); await save(n, await p.screenshot()); };
 await p.goto(`${url}?test&lang=${lang}`); await p.waitForFunction(() => window.__g?.s.state === 'title', null, { timeout: 60000 }); await p.evaluate(hand); await tick(1500);
-const start = async (pot, power) => { await p.click((await p.evaluate(() => __g.s.state)) === 'title' ? '#bStart' : '#bShelfPlay'); await tick(200); await p.click(`#pots [data-v=${pot}]`); await tick(1000); await p.evaluate(s => __hand.flick(s, 'touch'), power); };
+const start = async (pot, power) => { await p.click((await p.evaluate(() => __g.s.state)) === 'title' ? '#bStart' : '#bShelfPlay'); await tick(200); await p.waitForTimeout(400); await p.click(`#pots [data-v=${pot}]`); await tick(1000); await p.evaluate(s => __hand.flick(s, 'touch'), power); };
 const play = async (pot, power, on = {}) => {
   await start(pot, power); if (on.break) { await tick(820); await shot(on.break); } await tick(2600); await p.evaluate(w => __hand.plan(8000, w, 'touch'), on.wob || .006);
   let n = 0; while (await p.evaluate(() => { const m = __hand; return m.line(); })) if (!n++ && on.draw) await shot(on.draw);

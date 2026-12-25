@@ -1,0 +1,62 @@
+Goresan Emas: Puzzle Kintsugi
+Ikuti retakan dengan kuas, lalu taburkan emas sebelum pernisnya kering.
+Sentil, lalu pecah|Ikuti retakannya|Emas sebelum kering|Tiup, emas pun muncul|Setiap garis punya nama|Rak milikmu sendiri
+Goresan Emas adalah game 3D memperbaiki keramik pecah yang terinspirasi dari kintsugi. Sentil sebuah keramik sampai pecah, ikuti retakannya dengan kuas untuk mengoleskan pernis, lalu taburkan bubuk emas sebelum pernis kering. Setelah itu, usap dengan kuat untuk meniup sisa bubuk dan lihat garis-garis emas muncul.
+Kintsugi adalah seni Jepang memperbaiki keramik dengan pernis dan emas, sehingga bekas pecah menjadi bagian dari keindahannya. Di sini, seni itu menjadi puzzle menggambar yang dimainkan dengan satu jari.
+
+■ EMPAT GERAKAN SEDERHANA
+1. Sentil: pecahkan keramiknya. Tempat dan kekuatan sentilan mengubah bentuk retakan, jadi tidak ada yang sama persis.
+2. Ikuti: oleskan pernis di sepanjang retakan.
+3. Gosok: taburkan bubuk emas dari sisi ke sisi.
+4. Usap: tiup bubuk yang tersisa dan munculkan emasnya.
+
+■ PERNIS KERING DALAM SEKITAR 12 DETIK
+Pernis mengering mulai dari titik pertama kamu menggambar, dan emas tidak menempel di bagian yang kilaunya sudah hilang. Gerak cepat membuat garis tipis. Kalau berhenti, pernis menggenang. Emas juga menempel di garis yang keluar dari retakan, dan tidak bisa dihapus. Pilih teliti atau cepat?
+
+■ PUZZLE SATU GARIS
+Setiap kali kuas diangkat, jumlah goresan bertambah. Layar menunjukkan jumlah goresan paling sedikit, jadi rencanakan jalurnya: mulai dari mana, dan cabang mana yang lebih dulu. Kalau kamu suka puzzle satu garis, menyambung garis, labirin, atau asah otak, setiap retakan baru adalah tantangan baru.
+
+■ SEPULUH KERAMIK UNTUK DIPERBAIKI
+• {v_dish}: datar dan mudah, cocok untuk pemula
+• {v_bowl}: retakan di dalam dan di luar
+• {v_cup}: garis yang melingkari sisi
+• {v_flask}: leher ramping dan badan bulat
+• {v_platter}: lebih banyak pecahan dan cabang
+• {v_teabowl}: bibir lebar dan glasir hijau
+• {v_soba}: putih bergaris biru
+• {v_vase}: mulut sempit dan bahu lebar
+• {v_jar}: badan bulat penuh
+• {v_basin}: lebar dan dalam
+Usap meja untuk memutar keramik yang bulat. Keramik juga berputar sendiri saat kamu menggambar.
+
+■ KERAMIK 3D YANG TERASA NYATA
+Kilau glasir, retak seribu yang halus, serat kayu meja, pernis yang masih basah, dan debu emas yang melayang semuanya digambar dalam 3D. Suara pecah, kuas, bubuk, dan emas dibuat khusus untuk game ini.
+
+■ SETIAP KERAMIK PASTI SELESAI
+Tidak ada game over. Garismu mendapat nama pemandangan: {river}, {moon}, {mist}, {light}, {star}, atau {dusk}. Walaupun garisnya miring, keramik tetap selesai diperbaiki dan masuk ke rakmu. Kamu bisa membagikan gambar keramik mana pun.
+
+■ {daily}
+Setiap orang memperbaiki keramik yang sama dengan retakan yang sama, sekali sehari. Bandingkan jumlah goresan dan emas dengan teman, lalu mainkan setiap hari berturut-turut.
+
+■ TIPS AGAR HASILNYA RAPI
+• Amati retakannya dulu. Pernis belum mengering sebelum kamu mulai.
+• Mulai dari ujung retakan untuk menghemat goresan.
+• Jaga kecepatan yang sama agar garisnya rata.
+• Belum puas? Pilih "{redo}" (paling banyak 5 kali per keramik, tidak berlaku di {daily}).
+
+■ COCOK UNTUK KAMU YANG SUKA
+• Kintsugi, keramik, tembikar, dan kerajinan Jepang
+• Game menggambar, menjiplak garis, dan mewarnai
+• Game memperbaiki dan merestorasi barang
+• Game tenang tanpa pertarungan
+• Puzzle harian singkat sekitar satu menit
+
+■ MUDAH DIMAINKAN
+• Layar tegak, satu jari
+• Tanpa akun dan tanpa login
+• Bisa dimainkan offline (iklan dan berbagi memerlukan internet)
+• 20 bahasa
+
+Pernis asli perlu lebih dari satu hari untuk mengeras. Waktu 12 detik dibuat untuk game ini. Game ini terinspirasi dari kintsugi, bukan panduan memperbaiki keramik sungguhan.
+
+Pecahkan satu keramik, ambil kuasnya, dan gambar garis emas pertamamu.

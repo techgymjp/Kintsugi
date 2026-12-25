@@ -1,0 +1,62 @@
+Traço de ouro: puzzle kintsugi
+Siga as rachaduras com o pincel e espalhe o ouro antes que a laca seque.
+Um peteleco e ela quebra|Siga as rachaduras|Ouro antes de secar|Sopre e o ouro aparece|Cada linha ganha um nome|A sua própria prateleira
+Traço de ouro é um jogo 3D de consertar cerâmica quebrada inspirado no kintsugi. Quebre uma peça com um peteleco, siga as rachaduras com o pincel para passar a laca e espalhe pó de ouro antes que ela seque. Depois deslize com força, sopre o excesso de pó e veja as linhas douradas aparecerem.
+O kintsugi é a arte japonesa de reparar cerâmica com laca e ouro, fazendo da quebra uma parte da peça. Aqui ela vira um quebra-cabeça de desenho que se joga com um dedo só.
+
+■ QUATRO GESTOS SIMPLES
+1. Peteleco: quebre a peça. O lugar e a força mudam as rachaduras, então nunca há duas iguais.
+2. Traço: passe a laca em cada rachadura.
+3. Esfregar: espalhe o pó de ouro de um lado para o outro.
+4. Deslizar: sopre o pó solto e revele o ouro.
+
+■ A LACA SECA EM CERCA DE 12 SEGUNDOS
+Ela seca a partir de onde você começou, e o ouro não gruda onde o brilho sumiu. Indo rápido, a linha fica fina. Parando, a laca se acumula. O ouro também gruda no que sai da rachadura, e nada pode ser apagado. Você vai com calma ou com pressa?
+
+■ UM QUEBRA-CABEÇA DE UM TRAÇO SÓ
+Cada vez que você levanta o pincel, conta mais um traço. A tela mostra o mínimo possível, então planeje o caminho: por onde começar e qual ramo seguir. Se você gosta de jogos de uma linha, ligar linhas, labirintos ou desafios de raciocínio, cada rachadura é um desafio novo.
+
+■ DEZ PEÇAS DE CERÂMICA PARA RESTAURAR
+• {v_dish}: plano e fácil, bom para começar
+• {v_bowl}: rachaduras por dentro e por fora
+• {v_cup}: linhas que dão a volta na lateral
+• {v_flask}: gargalo fino e corpo redondo
+• {v_platter}: mais pedaços e mais ramos
+• {v_teabowl}: boca larga e esmalte verde
+• {v_soba}: branco com listras azuis
+• {v_vase}: boca estreita e ombros largos
+• {v_jar}: corpo cheio e redondo
+• {v_basin}: ampla e funda
+Deslize na mesa para girar as peças redondas. Elas também giram sozinhas enquanto você desenha.
+
+■ CERÂMICA QUE QUASE DÁ PARA TOCAR
+O brilho do esmalte, o craquelado fino, a madeira da mesa, a laca molhada e o pó de ouro no ar são desenhados em 3D. Os sons da quebra, do pincel, do pó e do ouro foram criados para este jogo.
+
+■ TODA PEÇA FICA PRONTA
+Não existe fim de jogo. Suas linhas ganham o nome de uma paisagem: {river}, {moon}, {mist}, {light}, {star} ou {dusk}. Mesmo com uma linha torta, a peça fica consertada e vai para a sua prateleira. Você pode compartilhar a imagem de qualquer uma.
+
+■ {daily}
+Todos consertam a mesma peça, com as mesmas rachaduras, uma vez por dia. Compare os traços e o ouro com os amigos e mantenha a sua sequência de dias.
+
+■ DICAS PARA UM BOM CONSERTO
+• Observe as rachaduras antes: a laca só começa a secar quando você desenha.
+• Comece pela ponta de uma rachadura para economizar traços.
+• Mantenha a mesma velocidade para uma linha uniforme.
+• Não gostou do resultado? Escolha "{redo}" (até 5 vezes por peça; não vale na {daily}).
+
+■ PARA QUEM GOSTA DE
+• Kintsugi, cerâmica, olaria e artesanato japonês
+• Jogos de desenhar, contornar e colorir
+• Jogos de consertar e restaurar objetos
+• Jogos calmos e sem lutas
+• Desafios diários de um minuto
+
+■ FÁCIL DE JOGAR
+• Tela vertical e um dedo só
+• Sem conta e sem login
+• Dá para jogar offline (anúncios e compartilhamento precisam de internet)
+• 20 idiomas
+
+A laca de verdade leva mais de um dia para endurecer; os 12 segundos foram inventados para o jogo. É um jogo inspirado no kintsugi, não um guia para consertos reais.
+
+Quebre uma peça, pegue o pincel e desenhe a sua primeira linha de ouro.

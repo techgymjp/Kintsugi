@@ -1,0 +1,62 @@
+Nét vàng: Hàn gốm Kintsugi
+Tô theo vết nứt bằng cọ, rồi rắc bột vàng trước khi lớp sơn khô.
+Búng một cái là vỡ|Tô theo vết nứt|Rắc vàng trước khi khô|Thổi đi, nét vàng hiện ra|Mỗi đường có một cái tên|Chiếc kệ của riêng bạn
+Nét vàng là trò chơi 3D về hàn gắn đồ gốm vỡ, lấy cảm hứng từ kintsugi. Búng cho món đồ vỡ ra, dùng cọ tô sơn theo vết nứt, rồi rắc bột vàng trước khi lớp sơn khô. Sau đó vuốt thật mạnh để thổi bay bột thừa và ngắm những đường vàng hiện ra.
+Kintsugi là nghề thủ công của Nhật Bản, dùng sơn mài và vàng để hàn gắn đồ gốm, biến vết vỡ thành một phần của món đồ. Ở đây, nghề ấy trở thành một trò giải đố bằng nét vẽ, chơi chỉ với một ngón tay.
+
+■ BỐN ĐỘNG TÁC ĐƠN GIẢN
+1. Búng: làm vỡ món đồ. Vị trí và lực búng làm thay đổi vết nứt, nên không lần nào giống lần nào.
+2. Tô: phủ sơn dọc theo từng vết nứt.
+3. Xoa: rắc bột vàng qua lại hai bên.
+4. Vuốt: thổi bay bột thừa để lộ ra đường vàng.
+
+■ LỚP SƠN KHÔ SAU KHOẢNG 12 GIÂY
+Sơn khô dần từ nơi bạn bắt đầu, và vàng không bám vào chỗ đã mất độ bóng. Vẽ nhanh thì nét mảnh. Dừng lại thì sơn đọng thành vệt dày. Vàng cũng bám vào những nét lệch khỏi vết nứt, và không thể xóa đi. Bạn sẽ vẽ thật cẩn thận hay thật nhanh?
+
+■ GIẢI ĐỐ VẼ MỘT NÉT
+Mỗi lần nhấc cọ, số nét lại tăng thêm một. Màn hình cho biết số nét ít nhất có thể, vì vậy hãy tính trước đường đi: bắt đầu từ đâu, đi nhánh nào trước. Nếu bạn thích trò vẽ một nét, nối đường, mê cung hay các câu đố luyện trí não, mỗi vết nứt mới là một thử thách mới.
+
+■ MƯỜI MÓN ĐỒ GỐM ĐỂ PHỤC CHẾ
+• {v_dish}: phẳng và dễ tô, hợp cho lần đầu
+• {v_bowl}: vết nứt chạy cả trong lẫn ngoài
+• {v_cup}: đường nứt vòng quanh thân chén
+• {v_flask}: cổ thon và thân tròn
+• {v_platter}: nhiều mảnh vỡ và nhiều nhánh hơn
+• {v_teabowl}: miệng rộng, men xanh lục
+• {v_soba}: màu trắng kẻ sọc xanh
+• {v_vase}: miệng hẹp, vai rộng
+• {v_jar}: thân tròn đầy
+• {v_basin}: rộng và sâu lòng
+Vuốt trên mặt bàn để xoay các món đồ tròn. Chúng cũng tự xoay trong lúc bạn vẽ.
+
+■ ĐỒ GỐM 3D NHƯ CHẠM ĐƯỢC VÀO
+Lớp men bóng, những đường rạn li ti, vân gỗ của mặt bàn, lớp sơn còn ướt và bụi vàng bay trong không khí đều được vẽ bằng 3D. Tiếng gốm vỡ, tiếng cọ, tiếng bột và tiếng vàng hiện ra đều được làm riêng cho trò chơi này.
+
+■ MÓN ĐỒ NÀO CŨNG HOÀN THÀNH
+Không có màn thua cuộc. Đường nét của bạn sẽ được đặt tên: {river}, {moon}, {mist}, {light}, {star} hoặc {dusk}. Dù nét vẽ bị lệch, món đồ vẫn được hàn gắn xong và đặt lên kệ của bạn. Bạn có thể chia sẻ hình ảnh của bất kỳ món nào.
+
+■ {daily}
+Mỗi ngày một lần, mọi người cùng hàn gắn một món đồ với những vết nứt giống nhau. Hãy so số nét và lượng vàng với bạn bè, rồi chơi liên tục nhiều ngày.
+
+■ MẸO ĐỂ HÀN GẮN ĐẸP
+• Quan sát vết nứt trước. Lớp sơn chưa khô khi bạn chưa bắt đầu vẽ.
+• Bắt đầu từ đầu mút của vết nứt để bớt số nét.
+• Giữ tốc độ đều để nét vẽ đều nhau.
+• Chưa hài lòng? Chọn "{redo}" (tối đa 5 lần cho mỗi món, không áp dụng cho {daily}).
+
+■ DÀNH CHO NGƯỜI THÍCH
+• Kintsugi, gốm sứ, đồ gốm và thủ công Nhật Bản
+• Trò chơi vẽ, tô theo nét và tô màu
+• Trò chơi sửa chữa và phục chế đồ vật
+• Trò chơi nhẹ nhàng, không đánh nhau
+• Câu đố ngắn hằng ngày, khoảng một phút
+
+■ DỄ CHƠI
+• Màn hình dọc, chỉ cần một ngón tay
+• Không cần tài khoản, không cần đăng nhập
+• Chơi được khi không có mạng (quảng cáo và chia sẻ cần kết nối)
+• 20 ngôn ngữ
+
+Sơn mài thật cần hơn một ngày để cứng lại; 12 giây chỉ là con số dành cho trò chơi. Đây là trò chơi lấy cảm hứng từ kintsugi, không phải hướng dẫn sửa đồ thật.
+
+Hãy làm vỡ một món đồ, cầm cọ lên và vẽ đường vàng đầu tiên của bạn.

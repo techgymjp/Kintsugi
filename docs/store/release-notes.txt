@@ -1,6 +1,0 @@
-<ja-JP>
-最初の公開です。器をはじいて割り、漆が乾く前に金を蒔いてください。
-</ja-JP>
-<en-US>
-First release. Break the pottery, then dust on gold before the lacquer dries.
-</en-US>

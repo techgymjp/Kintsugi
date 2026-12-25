@@ -1,0 +1,62 @@
+Tratto d’oro: puzzle kintsugi
+Segui le crepe con il pennello e spargi l’oro prima che la lacca si asciughi.
+Un colpetto e si rompe|Segui le crepe|Oro prima che si asciughi|Soffia e l’oro appare|Ogni linea ha un nome|La tua mensola
+Tratto d’oro è un gioco 3D di riparazione della ceramica ispirato al kintsugi. Rompi un pezzo con un colpetto del dito, segui le crepe con il pennello per stendere la lacca e spargi polvere d’oro prima che si asciughi. Poi scorri con forza, soffia via la polvere in eccesso e guarda apparire le linee dorate.
+Il kintsugi è l’arte giapponese di riparare la ceramica con lacca e oro, così la rottura diventa parte dell’oggetto. Qui si trasforma in un rompicapo di disegno da giocare con un solo dito.
+
+■ QUATTRO GESTI SEMPLICI
+1. Colpetto: rompi il pezzo. Il punto e la forza cambiano le crepe, perciò nessuna rottura è uguale a un’altra.
+2. Traccia: stendi la lacca lungo ogni crepa.
+3. Strofina: spargi la polvere d’oro da un lato all’altro.
+4. Scorri: soffia via la polvere e scopri l’oro.
+
+■ LA LACCA SI ASCIUGA IN CIRCA 12 SECONDI
+Si asciuga dal punto in cui hai iniziato, e l’oro non aderisce dove la lucentezza è sparita. Se vai veloce, la linea è sottile. Se ti fermi, la lacca si accumula. L’oro aderisce anche fuori dalla crepa, e nulla si può cancellare. Lavorerai con cura o in fretta?
+
+■ UN ROMPICAPO IN UN SOLO TRATTO
+Ogni volta che alzi il pennello si conta un tratto in più. Lo schermo mostra il minimo possibile, quindi pianifica il percorso: da dove partire e quale ramo seguire. Se ti piacciono i puzzle a una linea, unire le linee, i labirinti o i giochi di logica, ogni crepa è una nuova sfida.
+
+■ DIECI CERAMICHE DA RESTAURARE
+• {v_dish}: piatto e facile, ottimo per iniziare
+• {v_bowl}: crepe dentro e fuori
+• {v_cup}: linee che girano attorno al fianco
+• {v_flask}: collo sottile e corpo rotondo
+• {v_platter}: più frammenti e più rami
+• {v_teabowl}: bocca larga e smalto verde
+• {v_soba}: bianco a righe blu
+• {v_vase}: bocca stretta e spalle ampie
+• {v_jar}: pancia piena e rotonda
+• {v_basin}: ampia e profonda
+Scorri sul tavolo per girare i pezzi rotondi. Girano anche da soli mentre disegni.
+
+■ CERAMICA CHE SEMBRA DI TOCCARE
+Lo smalto lucido, la sottile cavillatura, il legno del tavolo, la lacca umida e la polvere d’oro nell’aria sono disegnati in 3D. I suoni della rottura, del pennello, della polvere e dell’oro sono stati creati per questo gioco.
+
+■ OGNI PEZZO VIENE COMPLETATO
+Non c’è game over. Le tue linee ricevono il nome di un paesaggio: {river}, {moon}, {mist}, {light}, {star} o {dusk}. Anche con una linea storta il pezzo è riparato e va sulla tua mensola. Puoi condividere l’immagine di quello che preferisci.
+
+■ {daily}
+Tutti riparano lo stesso pezzo con le stesse crepe, una volta al giorno. Confronta tratti e oro con gli amici e gioca per più giorni di fila.
+
+■ CONSIGLI PER UNA BELLA RIPARAZIONE
+• Osserva prima le crepe: la lacca non si asciuga finché non inizi.
+• Parti dall’estremità di una crepa per risparmiare tratti.
+• Mantieni la stessa velocità per una linea uniforme.
+• Non ti convince? Scegli «{redo}» (fino a 5 volte per pezzo, non nel {daily}).
+
+■ PER CHI AMA
+• Il kintsugi, la ceramica, la terracotta e l’artigianato giapponese
+• I giochi di disegno, di tracciato e da colorare
+• I giochi in cui si riparano e restaurano oggetti
+• I giochi tranquilli, senza combattimenti
+• I puzzle quotidiani da un minuto
+
+■ FACILE DA GIOCARE
+• Schermo verticale, un solo dito
+• Nessun account e nessun accesso
+• Si gioca offline (annunci e condivisione richiedono internet)
+• 20 lingue
+
+La lacca vera impiega più di un giorno per indurirsi; i 12 secondi sono inventati per il gioco. È un gioco ispirato al kintsugi, non una guida alle riparazioni reali.
+
+Rompi un pezzo, prendi il pennello e traccia la tua prima linea d’oro.
