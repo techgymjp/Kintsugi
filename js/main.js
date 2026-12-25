@@ -1,12 +1,12 @@
-import { CFG } from './config.js?v=8f1e957b';
-import { Piece, smooth, d3 } from './plate.js?v=8f1e957b';
-import { VESSELS, byId, PN } from './vessels.js?v=8f1e957b';
-import { shatter, sample, daily as dailyOf } from './cracks.js?v=8f1e957b';
-import { Renderer, pose, turn } from './render.js?v=8f1e957b';
-import * as Shelf from './shelf.js?v=8f1e957b';
-import * as A from './audio.js?v=8f1e957b';
-import * as Ads from './ads.js?v=8f1e957b';
-import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=8f1e957b';
+import { CFG } from './config.js?v=bcbd1811';
+import { Piece, smooth, d3 } from './plate.js?v=bcbd1811';
+import { VESSELS, byId, PN } from './vessels.js?v=bcbd1811';
+import { shatter, sample, daily as dailyOf } from './cracks.js?v=bcbd1811';
+import { Renderer, pose, turn } from './render.js?v=bcbd1811';
+import * as Shelf from './shelf.js?v=bcbd1811';
+import * as A from './audio.js?v=bcbd1811';
+import * as Ads from './ads.js?v=bcbd1811';
+import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=bcbd1811';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], TAU = Math.PI * 2;
@@ -92,6 +92,7 @@ function framing() {
   if (state === 'title' || state === 'load') camT = w ? { sx: .42, sy: 0, zoom: 1.02, pitch: v.calm } : { sx: 0, sy: .09 + short * .10, zoom: 1.10 + short * .95, pitch: v.calm };
   else if (state === 'result') camT = w ? { sx: -.3, sy: 0, zoom: 1, pitch: v.calm } : { sx: 0, sy: .36 + short * .16, zoom: (v.wrap ? 1.25 : 1.12) + short * (v.wrap ? 1.9 : 1.15), pitch: v.calm };
   else camT = { sx: 0, sy: state === 'flick' && !w ? .06 : v.wrap && !w ? .02 - short * .26 : 0, zoom: 1 + (v.wrap && !w ? short * .5 : 0), pitch: v.pitch };
+  if (Ads.hasBanner && !w && (state === 'title' || state === 'result')) { const up = (state === 'title' ? 34 : 38 + ($('bRedo').hidden ? 0 : 58) + ($('rDay').textContent ? 30 : 0)) / innerHeight; camT.sy += up; camT.zoom *= 1 + up * 2.2; } // 広告とやり直しのボタンの分だけ、器を上へ寄せる
 }
 function fresh(crackT) { R.crackT = crackT; R.now = 0; R.blow = [1, 0, 0, 0]; R.front = -9; P.length = 0; }
 function go(s) {
@@ -112,7 +113,7 @@ function go(s) {
   if (s === 'reveal') hint('');
   if (s === 'shelf') { A.level('powder', 0); openShelf(); }
   framing(); document.body.classList.toggle('round', piece.v.round === true);
-  if (s === 'result') { fillResult(); keep(); }
+  if (s === 'result') { fillResult(); framing(); keep(); }
 }
 let hintKey = '';
 function hint(k) { if (k === hintKey) return; hintKey = k; const e = $('hint'); e.classList.remove('in'); if (k) { e.dataset.t = k; e.textContent = t(k); void e.offsetWidth; e.classList.add('in'); } else { delete e.dataset.t; e.textContent = ''; } }

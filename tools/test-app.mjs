@@ -37,7 +37,7 @@ const s1 = await shelf(); eq('棚に1つ', s1.length, 1);
 await click('#bShare'); await check('共有', '絵あり,共有', 'result'); console.log('  ', await p.evaluate(() => JSON.stringify(__share)));
 await p.evaluate(() => { __fake.reward = false; }); await click('#bRedo'); await check('広告を途中で閉じた', 'リワード', 'result'); await p.evaluate(() => { __fake.reward = true; });
 await click('#bRedo'); await check('同じひびを直す', 'リワード', 'draw', false); eq('ひびが同じ', await pts(), k0); eq('直し終わるまで前の器は残る', await shelf(), s1);
-await p.evaluate(() => { const g = __g; g.ev('down', innerWidth / 2, innerHeight / 2); g.tick(300); g.ev('up', innerWidth / 2, innerHeight / 2); }); await click('#toDust'); await tick(700);
+await tick(1500); await p.evaluate(() => { const g = __g; g.ev('down', innerWidth / 2, innerHeight / 2); g.tick(300); g.ev('up', innerWidth / 2, innerHeight / 2); }); await click('#toDust'); await tick(700);
 await p.evaluate(async () => { const g = __g; for (let k = 0; k < 40 && g.s.state === 'dust'; k++) { g.ev(k ? 'move' : 'down', 20, 200); for (let i = 0; i < 60 && g.s.state === 'dust'; i++) { g.ev('move', 180 + 170 * Math.sin(i * .7), 160 + i * 7); g.tick(16); } } g.ev('up', 0, 0); g.tick(900); });
 await p.evaluate(() => { const g = __g; g.ev('down', 40, 360); for (let i = 1; i < 12; i++) { g.tick(16); g.ev('move', 40 + i * 26, 360); } g.ev('up', 320, 360); g.tick(7000); }); await sleep(1500);
 await check('直し終える', '', 'result', true); await shot('result-redo'); const s2 = await shelf(); eq('棚は入れ替わって1つ', [s2.length, s2[0][1], s2[0][0] !== s1[0][0]], [1, 1, true]); eq('結果に回数', await p.textContent('#rDay'), 'やり直し 1回');
