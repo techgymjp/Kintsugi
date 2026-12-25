@@ -1,12 +1,12 @@
-import { CFG } from './config.js?v=3060efb8';
-import { Piece, smooth, d3 } from './plate.js?v=3060efb8';
-import { VESSELS, byId, PN } from './vessels.js?v=3060efb8';
-import { shatter, sample, daily as dailyOf } from './cracks.js?v=3060efb8';
-import { Renderer, pose, turn } from './render.js?v=3060efb8';
-import * as Shelf from './shelf.js?v=3060efb8';
-import * as A from './audio.js?v=3060efb8';
-import * as Ads from './ads.js?v=3060efb8';
-import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=3060efb8';
+import { CFG } from './config.js?v=2d2e6baf';
+import { Piece, smooth, d3 } from './plate.js?v=2d2e6baf';
+import { VESSELS, byId, PN } from './vessels.js?v=2d2e6baf';
+import { shatter, sample, daily as dailyOf } from './cracks.js?v=2d2e6baf';
+import { Renderer, pose, turn } from './render.js?v=2d2e6baf';
+import * as Shelf from './shelf.js?v=2d2e6baf';
+import * as A from './audio.js?v=2d2e6baf';
+import * as Ads from './ads.js?v=2d2e6baf';
+import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=2d2e6baf';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], TAU = Math.PI * 2;
@@ -42,7 +42,7 @@ for (const [c, name] of LANGS) {
 }
 // 器を選ぶ印
 const ICON = { dish: 'M4 15c5 4 19 4 24 0M4 15h24', bowl: 'M5 10h22c0 9-5 13-8 13h-6c-3 0-8-4-8-13zM13 23v3h6v-3', cup: 'M9 7h14l-1 15c0 3-2 4-3 4h-6c-1 0-3-1-3-4z', flask: 'M13 4h6M14 4v6c0 3-5 4-5 10 0 4 2 6 4 6h6c2 0 4-2 4-6 0-6-5-7-5-10V4', platter: 'M1 14c6 7 24 7 30 0M1 14h30M9 14c3 2 11 2 14 0', teabowl: 'M6 9h20v8c0 5-4 7-7 7h-6c-3 0-7-2-7-7zM12 24v2h8v-2', soba: 'M8 6h16l-3 20H11zM13 13l1 13M19 13l-1 13', vase: 'M13 3h6M14 3v3c-4 1-6 4-6 7 0 6 4 8 4 14h8c0-6 4-8 4-14 0-3-2-6-6-7V3', jar: 'M12 5h8M12 5v3c-5 1-8 5-8 9 0 5 4 9 8 9h8c4 0 8-4 8-9 0-4-3-8-8-9V5', basin: 'M2 11h28c0 8-8 11-11 11h-6c-3 0-11-3-11-11zM11 22v3h10v-3' };
-for (const v of VESSELS) { const b = document.createElement('button'); b.dataset.v = v.id; b.innerHTML = `<svg viewBox="0 0 32 30"><path d="${ICON[v.id]}"/></svg>`; b.onclick = e => { if (state !== 'flick' || again(e)) return; A.unlock(); A.play('tap', .5, 1.2); choose(v); go('flick'); }; $('pots').append(b); }
+for (const v of VESSELS) { const b = document.createElement('button'); b.dataset.v = v.id; b.innerHTML = `<svg viewBox="0 0 32 30"><path d="${ICON[v.id]}"/></svg>`; b.onclick = () => { if (state !== 'flick') return; A.unlock(); A.play('tap', .5, 1.2); choose(v); go('flick'); }; $('pots').append(b); }
 function chips() { document.querySelectorAll('#pots button').forEach(b => { const on = b.dataset.v === cur.id; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t('v_' + b.dataset.v)); }); names(); }
 function names() { $('potName').textContent = potText(today ? { day: today.n, v: today.v.id } : { v: cur.id }); }
 function choose(v) { cur = v; store.set('vessel', v.id); chips(); }
@@ -447,9 +447,10 @@ $('dItem').addEventListener('close', () => { offer = shelfOffer; });
 
 // ───────── ボタン ─────────
 // 二度押しの2回目が、切り替わった次の画面に当たらないようにする
-let tap = { t: -1e9, x: 0, y: 0 }; const again = e => (e.type !== 'click' || e.detail) && e.timeStamp - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24;
+let tap = { t: -1e9, x: 0, y: 0, el: null }; const again = e => (e.type !== 'click' || e.detail) && e.timeStamp - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24;
+addEventListener('click', e => { if (e.detail && again(e) && e.target.closest('button, a') !== tap.el) { e.stopPropagation(); e.preventDefault(); } }, true);
 const shown = el => { const s = el.closest('.scr'); return !s || s.id === (state === 'load' ? 'title' : state); };
-const press = (id, f) => $(id).addEventListener('click', e => { if (!shown(e.currentTarget)) return; tap = { t: e.timeStamp, x: e.clientX, y: e.clientY }; A.unlock(); A.play('tap', .6); f(); });
+const press = (id, f) => $(id).addEventListener('click', e => { if (!shown(e.currentTarget)) return; tap = { t: e.timeStamp, x: e.clientX, y: e.clientY, el: e.currentTarget }; A.unlock(); A.play('tap', .6); f(); });
 // 広告を出す場面では、広告が閉じてから次へ進む。ウェブ版では、そのまますぐ進む
 let busy = false;
 const withAd = f => { if (busy) return; if (!Ads.available) return f(); busy = true; Ads.interstitial().catch(() => {}).then(() => { busy = false; f(); }); };

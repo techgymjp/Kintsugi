@@ -1,5 +1,5 @@
 // Google AdMob の広告。Android アプリの時だけ動き、ウェブ版では何もしない（構成は techgymjp/corner-kick と同じ）
-import * as A from './audio.js?v=3060efb8';
+import * as A from './audio.js?v=2d2e6baf';
 const UNITS = {
   // Google 公式のテスト用広告ユニット
   test: { interstitial: 'ca-app-pub-3940256099942544/1033173712', rewarded: 'ca-app-pub-3940256099942544/5224354917', banner: 'ca-app-pub-3940256099942544/6300978111' },
