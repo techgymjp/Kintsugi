@@ -3,20 +3,21 @@ precision highp float; precision highp int;
 `;
 export const plateVS = HEAD + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN;
-uniform mat4 uVP; out vec3 vP; out vec3 vN;
-void main(){ vP=aP; vN=aN; gl_Position=uVP*vec4(aP,1.); }`;
+uniform mat4 uVP,uM; out vec3 vP; out vec3 vN; out vec3 vO;
+void main(){ vO=aP; vec4 w=uM*vec4(aP,1.); vP=w.xyz; vN=mat3(uM)*aN; gl_Position=uVP*w; }`;
 
 export const plateFS = HEAD + `
-in vec3 vP; in vec3 vN; out vec4 o;
-uniform sampler2D uLac,uCrack,uPow,uNoise;
+in vec3 vP; in vec3 vN; in vec3 vO; out vec4 o; // vO=皿の上での場所
+uniform sampler2D uLac,uCrack,uPow,uNoise,uPieceT;
 uniform vec3 uCam,uL; uniform vec4 uTime; // x=いま y=乾く時間 z=つやの消え始め w=TMAX
 uniform vec4 uBlow;  // xy=向き z=前線 w=粉の有無
-uniform vec2 uDull; uniform float uAmb,uCrackT,uDim;
+uniform vec2 uDull; uniform float uAmb,uCrackT,uDim,uPiece;
 const float EXT=1.06, SD=.12047;
 void main(){
-  vec2 uv=vP.xz/EXT*.5+.5;
+  vec2 uv=vO.xz/EXT*.5+.5;
+  if(uPiece>0. && abs(texture(uPieceT,uv).r*255.-uPiece)>.5) discard;
   vec3 N=normalize(vN), V=normalize(uCam-vP), Lv=uL-vP, L=normalize(Lv), H=normalize(L+V);
-  float r=length(vP.xz);
+  float r=length(vO.xz);
   vec4 n1=texture(uNoise,uv*.9), n2=texture(uNoise,uv*5.);
   float key=3.2/(1.+.35*dot(Lv,Lv));
   float nl=max(dot(N,L),0.)*key, nh=max(dot(N,H),0.);
@@ -29,14 +30,14 @@ void main(){
   vec3 col=g*(sky*uAmb+warm*nl)+warm*pow(nh,70.)*.30*key+sky*fr*.12*uAmb;
   col*=uDim; // 金を見せる時は、器だけ暗くする
   // ひび
-  vec2 ck=texture(uCrack,uv).rg; float cd=ck.r*.15;
-  float ln=(1.-smoothstep(.004,.0105,cd))*step(ck.g,uCrackT);
+  float cd=texture(uCrack,uv).r*.15;
+  float ln=(1.-smoothstep(.004,.0105,cd))*uCrackT;
   col=mix(col,vec3(.012,.012,.012),ln*.95);
-  col+=vec3(.10,.12,.11)*(1.-smoothstep(.0,.006,abs(cd-.013)))*step(ck.g,uCrackT)*(uAmb+nl*.3)*.6;
+  col+=vec3(.10,.12,.11)*(1.-smoothstep(.0,.006,abs(cd-.013)))*uCrackT*(uAmb+nl*.3)*.6;
   // 漆と金
   vec4 l=textureLod(uLac,uv,0.);
   float sd=(l.r-.502)*SD;
-  if(sd>-.012 && N.y>.0){
+  if(sd>-.012 && uPiece==0.){
     float aa=.0026, m=smoothstep(-aa,aa,sd);
     const float e=1.6/512.;
     float gx=textureLod(uLac,uv+vec2(e,0.),0.).r-textureLod(uLac,uv-vec2(e,0.),0.).r;
@@ -78,8 +79,8 @@ void main(){
 }`;
 
 export const tableFS = HEAD + `
-in vec3 vP; in vec3 vN; out vec4 o;
-uniform sampler2D uNoise; uniform vec3 uCam,uL; uniform float uAmb,uDim; uniform vec4 uBlow;
+in vec3 vP; in vec3 vN; in vec3 vO; out vec4 o;
+uniform sampler2D uNoise; uniform vec3 uCam,uL; uniform float uAmb,uDim,uShadow; uniform vec4 uBlow;
 void main(){
   vec2 p=vP.xz; vec3 V=normalize(uCam-vP), Lv=uL-vP, L=normalize(Lv), H=normalize(L+V);
   vec4 a=texture(uNoise,vec2(p.x*.05,p.y*.55)), b=texture(uNoise,vec2(p.x*.32,p.y*2.6)), c=texture(uNoise,p*2.1);
@@ -89,6 +90,7 @@ void main(){
   vec2 off=normalize(uL.xz)*-.16;
   float sh=smoothstep(.50,1.35,length(p-off));
   sh*=.45+.55*smoothstep(.55,1.02,length(p));
+  sh=mix(1.,sh,uShadow); // 皿が宙にある間は影を薄く
   vec3 col=w*(vec3(.55,.68,.85)*uAmb+vec3(1.,.9,.76)*key*L.y)*sh+vec3(1.,.85,.65)*pow(max(H.y,0.),26.)*.05*key*sh*(.5+g);
   if(uBlow.w>0.){ float q=smoothstep(1.75,.95,length(p)); float s=smoothstep(1.-q*.17,1.,c.g)*uBlow.w;
     s*=smoothstep(-.1,.2,dot(p,uBlow.xy)-uBlow.z); col=mix(col,vec3(.42,.26,.08),s*.8); }

@@ -34,7 +34,7 @@ html:lang(ur) #ttl, html:lang(ta) #ttl { line-height: 1.5; font-size: clamp(32px
 .ico { width: 48px; height: 48px; display: grid; place-items: center; pointer-events: auto; } .ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #bMute { position: fixed; z-index: 3; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); } #bBack { position: fixed; z-index: 3; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); display: none; }
 .muted #bMute .on { display: none; } body:not(.muted) #bMute .off { display: none; }
-:is([data-state=crack], [data-state=draw], [data-state=swap], [data-state=dust], [data-state=blow]) #bBack { display: grid; }
+:is([data-state=flick], [data-state=fall], [data-state=draw], [data-state=swap], [data-state=dust], [data-state=blow]) #bBack { display: grid; }
 
 /* 遊んでいる間 */
 #hud { position: fixed; inset: 0; pointer-events: none; text-align: center; padding: calc(max(8px, env(safe-area-inset-top)) + 21px) 64px 0; }
@@ -44,6 +44,8 @@ html:lang(ur) #ttl, html:lang(ta) #ttl { line-height: 1.5; font-size: clamp(32px
 #hint { font-size: clamp(18px, 5vw, 24px); line-height: 1.45; margin: 22px -40px 0; opacity: 0; text-shadow: 0 1px 8px #000, 0 0 2px #000; text-wrap: balance; } #hint.in { animation: hin .4s both; } @keyframes hin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
 #toDust { position: fixed; bottom: max(28px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); pointer-events: auto; border: 1px solid var(--gold); color: var(--gold); background: #120f0ecc; border-radius: 4px; min-height: 52px; padding: 8px 28px; font-size: 18px; max-width: 86vw; }
 body:not([data-state=draw]) #toDust { display: none; }
+#cnt { display: inline-block; margin-top: 6px; font-size: 17px; line-height: 1.4; color: var(--gold); text-shadow: 0 1px 8px #000, 0 0 2px #000; } #cnt.over { color: #e79a62; } #cnt.pop { animation: pop .35s; } @keyframes pop { 40% { transform: scale(1.25); } }
+body:not([data-state=draw]) #cnt { display: none; } .best { color: var(--gold); }
 
 /* 結果 */
 #result { justify-content: flex-end; align-items: center; } .panel { width: min(400px, 100%); text-align: center; }

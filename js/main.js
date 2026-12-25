@@ -1,6 +1,7 @@
-import { CFG, MIN_STROKES } from './config.js';
-import { Plate, nearestOnCrack, height, smooth } from './plate.js';
-import { Renderer } from './render.js';
+import { CFG } from './config.js';
+import { Plate, CRACK, nearestOnCrack, height, smooth } from './plate.js';
+import { shatter } from './cracks.js';
+import { Renderer, pose } from './render.js';
 import * as A from './audio.js';
 import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js';
 
@@ -62,10 +63,12 @@ function framing() {
   else camT = { sx: 0, sy: 0, zoom: 1, pitch: 62 };
 }
 function go(s) {
+  if (s !== 'fall') { R.parts = null; R.shadow = 1; }
   state = s; st = 0; document.body.dataset.state = s; framing();
   if (s === 'title') { plate.demo(); R.crackT = 1; R.now = 0; R.blow = [1, 0, -9, 0]; hint(''); P.length = 0; }
-  if (s === 'crack') { plate.clear(); R.crackT = 0; R.now = 0; R.blow = [1, 0, -9, 0]; clock = 0; started = false; result = null; shareBlob = null; cracked = false; hint(''); P.length = 0; Object.assign(ptr, { down: false, on: false }); $('toDust').hidden = true; $('bar').hidden = true; }
-  if (s === 'draw') { hint('hDraw'); $('bar').hidden = false; }
+  if (s === 'flick') { plate.clear(); R.crackT = 0; R.now = 0; R.blow = [1, 0, -9, 0]; clock = 0; started = false; result = null; shareBlob = null; broke = false; hint('hFlick'); P.length = 0; Object.assign(ptr, { down: false, on: false }); $('toDust').hidden = true; $('bar').hidden = true; $('cnt').hidden = true; }
+  if (s === 'fall') hint('');
+  if (s === 'draw') { hint('hDraw'); R.crackT = 1; $('fill').style.transform = ''; $('bar').classList.remove('late'); $('bar').hidden = false; $('cnt').hidden = false; count(); }
   if (s === 'swap') { endStroke(); $('toDust').hidden = true; ptr.down = false; hint('hDust'); A.play('tap', .8, .8); }
   if (s === 'dust') R.blow = [1, 0, -9, 1];
   if (s === 'blow') { ptr.down = false; hint('hBlow'); $('bar').hidden = true; A.level('powder', 0); weak = 0; }
@@ -77,7 +80,7 @@ function hint(k) { if (k === hintKey) return; hintKey = k; const e = $('hint'); 
 
 // ───────── 指・マウス ─────────
 const ptr = { id: null, down: false, on: false, x: 0, z: 0, v: 0, pool: 0, r: CFG.R_SLOW, last: 0, hx: 0, hz: 0, dir: [1, 0], path: 0 };
-let trail = [], weak = 0, cracked = false;
+let trail = [], weak = 0, broke = false, fall = null;
 const cv = $('gl');
 const inPlate = (x, z) => Math.hypot(x, z) < 1.01;
 function aim(e) {
@@ -91,7 +94,7 @@ function down(e) {
   if (ptr.id !== null && ptr.down) return;
   if (e.button) return;
   A.unlock(); ptr.id = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch {}
-  const [x, z] = aim(e); Object.assign(ptr, { down: true, x, z, hx: x, hz: z, v: 0, last: e.timeStamp, path: 0 }); trail = [[e.timeStamp, x, z]];
+  const [x, z] = aim(e); Object.assign(ptr, { down: true, x0: x, z0: z, x, z, hx: x, hz: z, v: 0, last: e.timeStamp, path: 0 }); trail = [[e.timeStamp, x, z]];
   if (state === 'draw' && inPlate(x, z)) beginStroke(x, z);
 }
 cv.addEventListener('pointermove', e => {
@@ -100,18 +103,25 @@ cv.addEventListener('pointermove', e => {
   if (e.pointerId !== ptr.id) return;
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of evs.length ? evs : [e]) move(q, e.pointerType);
 });
-const up = e => { if (e.pointerId !== ptr.id) return; ptr.down = false; ptr.id = null; if (state === 'draw') { endStroke(); if (plate.traced >= CFG.TRACE_DONE) go('swap'); } if (state === 'blow' && ptr.path > .12) { weak++; hint('hWeak'); } };
+const up = e => { if (e.pointerId !== ptr.id) return; ptr.down = false; ptr.id = null; if (state === 'flick' && inPlate(ptr.x, ptr.z)) { const dx = ptr.x - ptr.x0, dz = ptr.z - ptr.z0, l = Math.hypot(dx, dz); flick(ptr.x, ptr.z, l > .04 ? dx / l : 0, l > .04 ? dz / l : 0, 0); } if (state === 'draw') { endStroke(); if (plate.traced >= CFG.TRACE_DONE) go('swap'); } if (state === 'blow' && ptr.path > .12) { weak++; hint('hWeak'); } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
 function move(e, type) {
   const [x, z] = aim({ clientX: e.clientX, clientY: e.clientY, pointerType: type }), dt = Math.max(1, e.timeStamp - ptr.last) / 1000, d = Math.hypot(x - ptr.x, z - ptr.z);
   if (d < 1e-5) return;
+  if (state === 'flick') {
+    trail.push([e.timeStamp, x, z]); while (trail.length > 2 && e.timeStamp - trail[0][0] > 110) trail.shift();
+    const [t0, x0, z0] = trail[0], l = Math.hypot(x - x0, z - z0), v = l / Math.max(.016, (e.timeStamp - t0) / 1000), mx = (x + x0) / 2, mz = (z + z0) / 2;
+    if (l > CFG.FLICK_DIST && v > CFG.FLICK_V0 * .6 && inPlate(mx, mz)) return flick(mx, mz, (x - x0) / l, (z - z0) / l, clamp((v - CFG.FLICK_V0) / (CFG.FLICK_V1 - CFG.FLICK_V0), 0, 1));
+    ptr.x = x; ptr.z = z; return;
+  }
   ptr.v = mix(ptr.v, d / dt, clamp(dt * 22, .08, 1)); ptr.last = e.timeStamp; ptr.path += d;
   if (state === 'draw') {
     if (!inPlate(x, z)) endStroke();
     else if (!ptr.on) beginStroke(x, z);
     else {
       const target = mix(CFG.R_SLOW, CFG.R_FAST, smooth(CFG.V_SLOW, CFG.V_FAST, ptr.v)), n = Math.max(1, Math.ceil(d / .005));
+      extraStroke(x, z, d, type);
       for (let i = 1; i <= n; i++) {
         ptr.r = mix(ptr.r, target, .06); if (ptr.v > CFG.POOL_V) ptr.pool = Math.max(0, ptr.pool - d / n / .07);
         const q = i / n; if (ptr.v > CFG.V_SKIP && Math.sin((ptr.path + q * d) * 40) > -.1) continue; // かすれ
@@ -135,9 +145,40 @@ ptr.acc = 0;
 function lay(x, z) { if (inPlate(x, z)) plate.stamp(x, z, ptr.r + ptr.pool * CFG.POOL_R, .38 + .62 * ptr.pool, clock); }
 function beginStroke(x, z) {
   if (!started) started = true;
-  ptr.on = true; ptr.pool = CFG.BEAD; ptr.r = CFG.R_SLOW * .7; ptr.v = 0; plate.strokes++; lay(x, z); A.play('tap', .25, 1.5);
+  ptr.on = true; ptr.pool = CFG.BEAD; ptr.r = CFG.R_SLOW * .7; ptr.v = 0; ptr.re = ptr.cr = 0; plate.strokes++; count(); lay(x, z); A.play('tap', .25, 1.5);
   $('toDust').hidden = false;
 }
+// 描き直しや、ひびのない所の横断が続いたら、1筆ふやす
+function extraStroke(x, z, d) {
+  const step = (k, on, lim) => { if (!on) { ptr[k] = 0; return; } const a = ptr[k]; ptr[k] += d; if (a < lim && ptr[k] >= lim) { plate.strokes++; count(true); } };
+  step('re', plate.painted_before(x, z, clock), CFG.RETRACE); step('cr', nearestOnCrack(x, z)[0] > CFG.SPILL_TOL, CFG.CROSS);
+}
+function count(pop) {
+  const e = $('cnt'); e.textContent = `${t('strokes')} ${plate.strokes} / ${t('min', { n: CRACK.min })}`; e.classList.toggle('over', plate.strokes > CRACK.min);
+  if (pop) { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
+}
+/** 皿をはじく。場所・向き・強さで、ひびと飛び方が決まる */
+function flick(x, z, dx, dz, s) {
+  const l = Math.hypot(x, z) || 1; if (!dx && !dz) { dx = -x / l || 1; dz = -z / l; } // 軽くたたいた時は、中心の向き
+  plate.setCracks(shatter(x, z, dx, dz, s)); ptr.down = false; ptr.id = null; fall = { dx, dz, s, hit: CRACK.hit }; A.play('tap', .5 + .4 * s, .7); go('fall');
+}
+/** 宙に浮いて落ち、割れて散り、すぐ元の形に集まる */
+function fallStep() {
+  const { dx, dz, s, hit } = fall, T1 = CFG.FALL_TIME, T2 = T1 + CFG.SCATTER_TIME, T3 = T2 + CFG.GATHER_TIME, up = .55 + .5 * s;
+  if (st < T1) {
+    const q = st / T1, y = up * 4 * q * (1 - q), a = Math.sin(q * Math.PI) * (.25 + .3 * s);
+    R.parts = [{ id: 0, m: pose([0, .1, 0], dz, -dx, a, 0, [dx * .12 * Math.sin(q * Math.PI), y, dz * .12 * Math.sin(q * Math.PI)]) }]; R.shadow = 1 - .75 * Math.sin(q * Math.PI);
+  } else if (st < T3) {
+    if (!broke) { broke = true; R.crackT = 1; A.play('crack', .6 + .4 * s, 1.08 - .16 * s); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) c_shake(.6 + .8 * s);
+      for (let i = 0; i < (MOBILE ? 30 : 80); i++) { const a = rand(0, 6.28), v = rand(.4, 2.2); spawn(hit[0], .15, hit[1], Math.cos(a) * v, rand(.6, 2), Math.sin(a) * v, rand(.008, .022), .8, [.55, .62, .56], .9, 1); } }
+    const o = st < T2 ? 1 - (1 - (st - T1) / (T2 - T1)) ** 3 : 1 - smooth(T2, T3 - .03, st), hop = st < T2 ? Math.sin((st - T1) / (T2 - T1) * Math.PI) * (.12 + .2 * s) : Math.sin(o * Math.PI) * .10;
+    R.parts = plate.pieces.map((p, i) => {
+      const x = p.x - hit[0] * .5, z = p.z - hit[1] * .5, l = Math.hypot(x, z) || 1, k = (.13 + .20 * s) * o, w = ((i * 37) % 11 / 10 - .5);
+      return { id: p.id, m: pose([p.x, .08, p.z], z, -x, -(.05 + .10 * s) * o * (1 + w), w * .7 * o, [x / l * k, hop * (1 + w * .6), z / l * k]) };
+    }); R.shadow = .75;
+  } else { A.play('tap', .5, 1.3); go('draw'); }
+}
+const c_shake = v => { R.cam.shake = v; };
 function endStroke() { if (!ptr.on) return; ptr.on = false; A.level('brush', 0); }
 function sprinkle(x, z, k) {
   if (Math.hypot(x, z) > 1.5) return;
@@ -184,11 +225,7 @@ function update(dt, T) {
   const lk = 1 - Math.exp(-dt * (state === 'reveal' ? 6 : 2)); for (let i = 0; i < 3; i++) R.light[i] = mix(R.light[i], L[i], lk); R.amb = mix(R.amb, amb, lk);
   R.dim = mix(R.dim, state === 'reveal' || calm ? .46 : 1, lk);
 
-  if (state === 'crack') {
-    if (st > .55 && !cracked) { cracked = true; A.play('crack'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) c.shake = 1; }
-    if (cracked) R.crackT = Math.min(1, (st - .55) / .45);
-    if (st > 1.15) go('draw');
-  }
+  if (state === 'fall') fallStep();
   if ((state === 'draw' && started) || state === 'dust') {
     clock += dt; R.now = clock;
     const left = clamp(1 - clock / CFG.DRY, 0, 1); $('fill').style.transform = `scaleX(${left})`; $('bar').classList.toggle('late', left < .3);
@@ -234,11 +271,11 @@ function update(dt, T) {
 const KAN = '〇一二三四五六七八九十'.split('');
 const strokesText = n => lang === 'ja' ? (n <= 10 ? KAN[n] : n) + '筆' : String(n);
 function scenery(r) {
-  if (r.gold < 45) return 'mist'; if (r.spill > 18) return 'light'; if (r.strokes > 4) return 'star'; if (r.dull > .3) return 'dusk';
-  return r.gold >= 92 && r.strokes <= MIN_STROKES && r.spill <= 5 ? 'river' : 'moon';
+  if (r.gold < 45) return 'mist'; if (r.spill > 18) return 'light'; if (r.strokes > r.min + 2) return 'star'; if (r.dull > .3) return 'dusk';
+  return r.gold >= 92 && r.strokes <= r.min && r.spill <= 5 ? 'river' : 'moon';
 }
 function fillResult() {
-  const r = result; $('rName').textContent = t(scenery(r)); $('rStrokes').textContent = strokesText(r.strokes); $('rMin').textContent = t('min', { n: MIN_STROKES });
+  const r = result; $('rName').textContent = t(scenery(r)); $('rStrokes').textContent = strokesText(r.strokes); $('rStrokes').classList.toggle('best', r.strokes <= r.min); $('rMin').textContent = t('min', { n: r.min });
   $('rGold').textContent = r.gold + '%'; $('rSpill').textContent = r.spill + '%';
 }
 const shareText = () => { const r = result, s = lang === 'ja' ? `${strokesText(r.strokes)}、金の付き${r.gold}%` : `${t('strokes')}: ${r.strokes} / ${t('gold')}: ${r.gold}%`; return `${fullTitle()}\n${lang === 'ja' ? `「${t(scenery(r))}」` : t(scenery(r)) + ' – '}${s}`; };
@@ -276,7 +313,7 @@ $('sSave').onclick = () => { if (!shareBlob) return; const a = document.createEl
 
 // ───────── ボタン ─────────
 const press = (id, f) => $(id).addEventListener('click', () => { A.unlock(); A.play('tap', .6); f(); });
-press('bStart', () => go('crack')); press('bAgain', () => go('crack')); press('bHome', () => go('title')); press('bBack', () => { endStroke(); A.level('powder', 0); A.level('music', .32, .5); go('title'); });
+press('bStart', () => go('flick')); press('bAgain', () => go('flick')); press('bHome', () => go('title')); press('bBack', () => { endStroke(); A.level('powder', 0); A.level('music', .32, .5); go('title'); });
 press('bHow', () => { $('dHow').showModal(); $('dHow').scrollTop = 0; }); press('bLang', () => $('dLang').showModal());
 const mute = () => document.body.classList.toggle('muted', A.isMuted()); $('bMute').onclick = () => { A.setMuted(!A.isMuted()); A.unlock(); mute(); $('bMute').setAttribute('aria-pressed', A.isMuted()); }; mute();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('.x')) d.close(); }));
@@ -295,6 +332,7 @@ addEventListener('resize', () => { if (R) { R.resize(); framing(); } });
 if (TEST) window.__g = {
   get s() { return { state, clock, traced: plate.traced, cov: plate.coverage(), result }; }, get R() { return R; }, plate: () => plate,
   tick(ms) { for (; ms > 0; ms -= 16) { vt += 16; st += .016; update(.016, vt / 1000); this.n = stepParts(.016); } },
+  get crack() { return CRACK; }, flick,
   finish(r) { result = r; go('result'); },
   draw() { R.draw(this.n || 0); },
   ev(k, x, y, type = 'touch') { const e = { clientX: x, clientY: y, timeStamp: vt, pointerId: 1, pointerType: type, button: 0 }; k === 'move' ? move(e, type) : (k === 'down' ? down : up)(e); },

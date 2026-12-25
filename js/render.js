@@ -6,6 +6,14 @@ import { N, PN, EXT, TMAX, height } from './plate.js';
 const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+/** 点 c のまわりに、軸 (ax,0,az) で a、縦軸で b だけ回し、t だけ動かす行列 */
+export function pose(c, ax, az, a, b, t) {
+  const l = Math.hypot(ax, az) || 1, x = ax / l, z = az / l, C = Math.cos(a), S = Math.sin(a), k = 1 - C, cb = Math.cos(b), sb = Math.sin(b);
+  const col = (u, v, w) => [u * (C + x * x * k) + v * (-z * S) + w * x * z * k, u * z * S + v * C - w * x * S, u * x * z * k + v * x * S + w * (C + z * z * k)];
+  const X = col(cb, 0, -sb), Y = col(0, 1, 0), Z = col(sb, 0, cb), o = [0, 1, 2].map(i => c[i] + t[i] - X[i] * c[0] - Y[i] * c[1] - Z[i] * c[2]);
+  return [...X, 0, ...Y, 0, ...Z, 0, ...o, 1];
+}
 const FOV = Math.tan(15 * Math.PI / 180);
 
 function noiseTex() { // 継ぎ目のない模様。R,B=なめらか G=粒 A=未使用
@@ -42,7 +50,7 @@ export class Renderer {
     // テクスチャ
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     this.tLac = this.tex(gl.RGBA8, gl.RGBA, N, plate.lac);
-    this.tCrack = this.tex(gl.RG8, gl.RG, N, plate.cdist);
+    this.tCrack = this.tex(gl.R8, gl.RED, N, plate.cdist); this.tPiece = this.tex(gl.R8, gl.RED, N, plate.pmap, false, true); plate.crackDirty = false;
     this.tPow = this.tex(gl.R8, gl.RED, PN, plate.pow);
     this.tNoise = this.tex(gl.RGBA8, gl.RGBA, 256, noiseTex(), true);
     // 形
@@ -61,7 +69,8 @@ export class Renderer {
     gl.bindVertexArray(null);
     this.cam = { yaw: 0, pitch: 60, zoom: 1, sx: 0, sy: 0, shake: 0 };
     this.light = [-1.7, 2.1, -1.5]; this.amb = .5; this.dim = 1; this.crackT = 1; this.now = 0;
-    this.blow = [1, 0, -9, 0]; this.tool = null;
+    this.blow = [1, 0, -9, 0]; this.tool = null; this.shadow = 1;
+    this.parts = null; // 皿の置き方。null=そのまま、配列=[{id, m}]（id 0 は皿全体）
     this.resize();
   }
   program(vs, fs) {
@@ -74,11 +83,11 @@ export class Renderer {
     for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
     return { p, u };
   }
-  tex(fi, f, n, data, rep) {
+  tex(fi, f, n, data, rep, sharp) {
     const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, fi, n, n, 0, f, gl.UNSIGNED_BYTE, data);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, rep ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, sharp ? gl.NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, rep ? gl.LINEAR_MIPMAP_LINEAR : sharp ? gl.NEAREST : gl.LINEAR);
     const w = rep ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
     if (rep) gl.generateMipmap(gl.TEXTURE_2D);
     return t;
@@ -147,6 +156,7 @@ export class Renderer {
       gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1, gl.RGBA, gl.UNSIGNED_BYTE, p.lac);
       gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0); gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0); gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0); p.dirty = null;
     }
+    if (p.crackDirty) { for (const [t, d] of [[this.tCrack, p.cdist], [this.tPiece, p.pmap]]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RED, gl.UNSIGNED_BYTE, d); } p.crackDirty = false; }
     if (p.powDirty) { gl.bindTexture(gl.TEXTURE_2D, this.tPow); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PN, PN, gl.RED, gl.UNSIGNED_BYTE, p.pow); p.powDirty = false; }
   }
   use(pr) { const gl = this.gl; gl.useProgram(pr.p); const u = pr.u; gl.uniformMatrix4fv(u.uVP, false, this.C.M); gl.uniform3fv(u.uCam, this.C.eye); gl.uniform3fv(u.uL, this.light); gl.uniform1f(u.uAmb, this.amb); if (u.uDim) gl.uniform1f(u.uDim, this.dim); return u; }
@@ -157,11 +167,12 @@ export class Renderer {
     gl.viewport(0, 0, w, h); gl.clearColor(.071, .063, .060, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     let u = this.use(this.prog.plate);           // 手前の皿から描いて、隠れる机の計算を省く
-    this.bind(0, this.tLac, u.uLac); this.bind(1, this.tCrack, u.uCrack); this.bind(2, this.tPow, u.uPow); this.bind(3, this.tNoise, u.uNoise);
+    this.bind(0, this.tLac, u.uLac); this.bind(1, this.tCrack, u.uCrack); this.bind(2, this.tPow, u.uPow); this.bind(3, this.tNoise, u.uNoise); this.bind(4, this.tPiece, u.uPieceT);
     gl.uniform4f(u.uTime, this.now, CFG.DRY, CFG.GLOSS_FADE, TMAX); gl.uniform4fv(u.uBlow, this.blow);
     gl.uniform2f(u.uDull, CFG.DULL_FROM, CFG.DULL_TO); gl.uniform1f(u.uCrackT, this.crackT);
-    gl.bindVertexArray(this.mPlate.v); gl.drawElements(gl.TRIANGLES, this.mPlate.n, gl.UNSIGNED_SHORT, 0);
-    u = this.use(this.prog.table); this.bind(3, this.tNoise, u.uNoise); gl.uniform4fv(u.uBlow, this.blow);
+    gl.bindVertexArray(this.mPlate.v);
+    for (const q of this.parts || [{ id: 0, m: I4 }]) { gl.uniformMatrix4fv(u.uM, false, q.m); gl.uniform1f(u.uPiece, q.id); gl.drawElements(gl.TRIANGLES, this.mPlate.n, gl.UNSIGNED_SHORT, 0); }
+    u = this.use(this.prog.table); this.bind(3, this.tNoise, u.uNoise); gl.uniform4fv(u.uBlow, this.blow); gl.uniformMatrix4fv(u.uM, false, I4); gl.uniform1f(u.uShadow, this.shadow);
     gl.bindVertexArray(this.mTable.v); gl.drawElements(gl.TRIANGLES, this.mTable.n, gl.UNSIGNED_SHORT, 0);
     const t = this.tool;
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
