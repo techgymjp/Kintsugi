@@ -1,7 +1,8 @@
 # 金継ぎ一筆
 
-器をはじいて割り、ひびを漆の筆でなぞり、乾く前に金の粉を蒔き、余分な粉を吹き飛ばす3Dゲーム（段階3の試作）。
+器をはじいて割り、ひびを漆の筆でなぞり、乾く前に金の粉を蒔き、余分な粉を吹き飛ばす3Dゲーム（段階4の試作）。
 器は小皿・飯碗・湯のみ・徳利・大皿の5つ。直した器は、遊んだ端末の中の棚に並ぶ。
+「今日の一椀」は日付からひびを決めるので、サーバーなしで全員が同じ器を直す。**ひびの作り方や器の並びを変えると、その日の形も変わる**（変えたら `tools/test-daily.mjs` を実行）。
 遊ぶ場所：https://techgymjp.github.io/Kintsugi/
 
 - 組み立て作業は不要。`main` をそのまま GitHub Pages で公開する（Settings → Pages → Deploy from a branch → `main` / `/ (root)`）
@@ -19,6 +20,6 @@
 | `js/i18n.js` | 20言語の文言 |
 | `js/audio.js` `tools/make_audio.py` | 音の再生と、音を作るスクリプト（すべて自作） |
 | `tools/play.mjs` `tools/hand.mjs` | 器を選んで自動で1回遊ぶテスト（Playwright） |
-| `tools/test-cracks.mjs` `tools/test-strokes.mjs` | ひびの形と、筆数の数え方の検査（5器） |
+| `tools/test-cracks.mjs` `tools/test-strokes.mjs` `tools/test-daily.mjs` | ひびの形、筆数の数え方（5器）、今日の一椀の検査 |
 
 題名の書体は Yuji Syuku（SIL Open Font License、`fonts/OFL.txt`）。

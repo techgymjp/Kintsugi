@@ -1,7 +1,7 @@
 // ひびの形を作る。はじいた場所・向き・強さが同じなら、同じ形になる。
 // ひびは「点（枝分かれや端）」と「線」のつながりとして持ち、最少の筆数を計算する。
-import { CRACKS } from './config.js?v=da714edd';
-import { VESSELS } from './vessels.js?v=da714edd';
+import { CRACKS } from './config.js?v=c55702dc';
+import { VESSELS } from './vessels.js?v=c55702dc';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2;
 const random = seed => { let s = (seed >>> 0) % 2147483646 + 1; return () => (s = (s * 48271) % 2147483647) / 2147483647; };
@@ -121,6 +121,12 @@ export function shatter(v, a, b, dx, dz, s) {
     if (g && clean(v, g)) return finish(v, g, { hit, tries: i });
   }
   return { ...sample(v), fallback: true };
+}
+/** 「今日の一椀」のひび。n=日の番号。同じ日なら、どの端末でも同じ形になる */
+export function daily(n) {
+  const rnd = random(Math.imul(n, 2654435761)), r4 = x => Math.round(x * 1e4) / 1e4, v = VESSELS[n * 2 % VESSELS.length]; for (let i = 0; i < 4; i++) rnd();
+  const t = rnd() * TAU, q = rnd() * .5, d = rnd() * TAU, s = r4(.3 + rnd() * .65), hit = v.wrap ? [r4(t), r4(.25 + q)] : [r4(Math.cos(t) * q), r4(Math.sin(t) * q)];
+  return { v, crack: shatter(v, ...hit, r4(Math.cos(d)), r4(Math.sin(d)), s) };
 }
 /** 題名の画面などで使う、決まったひび */
 export function sample(v = VESSELS[0]) {

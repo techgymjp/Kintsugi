@@ -1,11 +1,11 @@
-import { CFG } from './config.js?v=da714edd';
-import { Piece, smooth, d3 } from './plate.js?v=da714edd';
-import { VESSELS, byId, PN } from './vessels.js?v=da714edd';
-import { shatter, sample } from './cracks.js?v=da714edd';
-import { Renderer, pose, turn } from './render.js?v=da714edd';
-import * as Shelf from './shelf.js?v=da714edd';
-import * as A from './audio.js?v=da714edd';
-import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=da714edd';
+import { CFG } from './config.js?v=c55702dc';
+import { Piece, smooth, d3 } from './plate.js?v=c55702dc';
+import { VESSELS, byId, PN } from './vessels.js?v=c55702dc';
+import { shatter, sample, daily as dailyOf } from './cracks.js?v=c55702dc';
+import { Renderer, pose, turn } from './render.js?v=c55702dc';
+import * as Shelf from './shelf.js?v=c55702dc';
+import * as A from './audio.js?v=c55702dc';
+import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=c55702dc';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], TAU = Math.PI * 2;
@@ -17,7 +17,8 @@ const store = { get: k => { try { return localStorage.getItem('kintsugi.' + k); 
 
 const TEST = new URLSearchParams(location.search).has('test'); // 自動テスト用：時間を手で進める
 let vt = 1000; const nowMs = () => TEST ? vt : performance.now();
-let piece, R, state = 'load', st = 0, clock = 0, started = false, result = null, cur = byId(store.get('vessel')), rot1 = 0, rot0 = 0;
+let piece, R, state = 'load', st = 0, clock = 0, started = false, result = null, cur = byId(store.get('vessel')), today = null, // today=「今日の一椀」を直している間だけ入る {n, v, crack}
+   rot1 = 0, rot0 = 0;
 
 // ───────── 文言 ─────────
 function applyLang(l) {
@@ -38,12 +39,29 @@ for (const [c, name] of LANGS) {
 // 器を選ぶ印
 const ICON = { dish: 'M4 15c5 4 19 4 24 0M4 15h24', bowl: 'M5 10h22c0 9-5 13-8 13h-6c-3 0-8-4-8-13zM13 23v3h6v-3', cup: 'M9 7h14l-1 15c0 3-2 4-3 4h-6c-1 0-3-1-3-4z', flask: 'M13 4h6M14 4v6c0 3-5 4-5 10 0 4 2 6 4 6h6c2 0 4-2 4-6 0-6-5-7-5-10V4', platter: 'M1 14c6 7 24 7 30 0M1 14h30M9 14c3 2 11 2 14 0' };
 for (const v of VESSELS) { const b = document.createElement('button'); b.dataset.v = v.id; b.innerHTML = `<svg viewBox="0 0 32 30"><path d="${ICON[v.id]}"/></svg>`; b.onclick = () => { if (state !== 'flick') return; A.unlock(); A.play('tap', .5, 1.2); choose(v); go('flick'); }; $('pots').append(b); }
-function chips() { document.querySelectorAll('#pots button').forEach(b => { const on = b.dataset.v === cur.id; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t('v_' + b.dataset.v)); }); $('potName').textContent = t('v_' + cur.id); }
+function chips() { document.querySelectorAll('#pots button').forEach(b => { const on = b.dataset.v === cur.id; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t('v_' + b.dataset.v)); }); names(); }
+function names() { $('potName').textContent = potText(today ? { day: today.n, v: today.v.id } : { v: cur.id }); }
 function choose(v) { cur = v; store.set('vessel', v.id); chips(); }
+
+// ───────── 今日の一椀 ─────────
+// 日付は端末の暦で決める。n は日の番号で、同じ日付なら世界中で同じ器とひびになる
+const dayNo = () => { const q = TEST && new URLSearchParams(location.search).get('day'); if (q) return +q + (window.__day || 0); const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const dateText = n => new Intl.DateTimeFormat(lang + '-u-nu-latn-ca-gregory', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(n * 864e5);
+const record = () => { try { return JSON.parse(store.get('daily')) || {}; } catch { return {}; } };
+const doneToday = () => record().n === dayNo(), streakText = r => r.streak > 1 ? t('streak', { n: r.streak }) : '';
+const potText = r => r.day ? `${t('daily')} ${dateText(r.day)} · ${t('v_' + r.v)}` : t('v_' + r.v);
+const dayNote = r => [streakText(r), t('tomorrow')].filter(Boolean).join(' · ');
+function finishDaily() { const o = record(), n = today.n; result.day = n; result.streak = o.n === n - 1 ? (o.streak || 1) + 1 : 1; store.set('daily', JSON.stringify({ n, streak: result.streak, r: result })); }
+async function openDaily() {
+  if (!doneToday()) { const n = dayNo(); today = { n, ...dailyOf(n) }; return go('flick'); }
+  await saving; const n = dayNo(), it = (await Shelf.list()).find(i => i.day === n) || record().r; urls.forEach(u => URL.revokeObjectURL(u)); urls = it.blob ? [URL.createObjectURL(it.blob)] : []; shelfOffer = null; openItem(it, urls[0]);
+}
+const want = () => today ? today.v : cur, mark = () => { $('dDone').hidden = !doneToday(); };
+
 applyLang(detect());
 
 // ───────── 粒 ─────────
-const P = []; let maxP = 0;
+const P = []; let maxP = 0, dense = 1;
 function spawn(x, y, z, vx, vy, vz, size, life, c, a, kind = 0) { if (P.length < maxP) P.push({ x, y, z, vx, vy, vz, size, life, t: 0, c, a, kind }); }
 const HAZE = [.72, .54, .30], GOLD = [[.95, .68, .26], [.80, .53, .17], [1, .84, .48]], rand = (a, b) => a + Math.random() * (b - a);
 function stepParts(dt) {
@@ -67,17 +85,18 @@ const wide = () => innerWidth / innerHeight > 1.25;
 let camT = { sx: 0, sy: 0, zoom: 1, pitch: 60 };
 function framing() {
   const w = wide(), short = clamp((innerWidth / innerHeight - .5) * 4, 0, .5), v = piece ? piece.v : cur; // 背の低い画面では器を小さく
-  if (state === 'title' || state === 'load') camT = w ? { sx: .42, sy: 0, zoom: 1.02, pitch: v.calm } : { sx: 0, sy: .02 + short * .16, zoom: 1.02 + short * .9, pitch: v.calm };
+  if (state === 'title' || state === 'load') camT = w ? { sx: .42, sy: 0, zoom: 1.02, pitch: v.calm } : { sx: 0, sy: .09 + short * .10, zoom: 1.10 + short * .95, pitch: v.calm };
   else if (state === 'result') camT = w ? { sx: -.3, sy: 0, zoom: 1, pitch: v.calm } : { sx: 0, sy: .36 + short * .16, zoom: (v.wrap ? 1.25 : 1.12) + short * (v.wrap ? 1.9 : 1.15), pitch: v.calm };
   else camT = { sx: 0, sy: state === 'flick' && !w ? .06 : v.wrap && !w ? .02 - short * .26 : 0, zoom: 1 + (v.wrap && !w ? short * .5 : 0), pitch: v.pitch };
 }
 function fresh(crackT) { R.crackT = crackT; R.now = 0; R.blow = [1, 0, 0, 0]; R.front = -9; P.length = 0; }
 function go(s) {
   if (s !== 'fall') { R.parts = null; R.shadow = 1; }
-  state = s; st = 0; document.body.dataset.state = s;
-  if (s === 'title') { piece.demo(); fresh(1); R.rot = 0; hint(''); A.level('music', .32, .5); }
+  if (s === 'title' || s === 'shelf') today = null; if (pending !== null) { applyLevel(pending); pending = null; }
+  state = s; st = 0; document.body.dataset.state = s; document.body.classList.toggle('daily', !!today); if (s === 'flick' || s === 'title') document.body.classList.remove('locked');
+  if (s === 'title') { mark(); piece.demo(); fresh(1); R.rot = 0; hint(''); A.level('music', .32, .5); }
   if (s === 'flick') {
-    if (piece.v !== cur) { piece.set(cur, sample(cur)); Object.assign(R.cam, { zoom: 1.12 }); } else piece.clear();
+    const pot = want(); names(); if (piece.v !== pot) { piece.set(pot, sample(pot)); Object.assign(R.cam, { zoom: 1.12 }); } else piece.clear();
     fresh(0); R.rot = 0; clock = 0; started = false; result = null; broke = false; hint('hFlick'); Object.assign(ptr, { down: false, on: false, id: null, turn: false }); spin = 0;
     for (const e of ['toDust', 'bar', 'cnt']) $(e).hidden = true;
   }
@@ -180,7 +199,7 @@ function drawTo(e, dt) {
 }
 function lay(a, b) { if (piece.v.inside(a, b)) piece.stamp(a, b, ptr.r + ptr.pool * CFG.POOL_R, .38 + .62 * ptr.pool, clock); }
 function beginStroke(h) {
-  if (!started) { started = true; hint('hDraw'); }
+  if (!started) { started = true; hint('hDraw'); document.body.classList.toggle('locked', !!today); }
   Object.assign(ptr, { on: true, pool: CFG.BEAD, r: CFG.R_SLOW * .7, v: 0, re: 0, cr: 0, a: h.a, b: h.b, p: h.p, side: h.side }); spin = 0; hover(h); piece.strokes++; count(); lay(h.a, h.b); A.play('tap', .25, 1.5); $('toDust').hidden = false;
 }
 function endStroke() { if (!ptr.on) return; ptr.on = false; A.level('brush', 0); }
@@ -199,7 +218,7 @@ function count(pop) {
 const ground = (dx, dy) => { const y = piece.v.round ? dy : dy / Math.sin(R.cam.pitch * Math.PI / 180), l = Math.hypot(dx, y); return l < 4 ? null : [dx / l, 0, y / l]; };
 function launch(h, dx, dy, s) { const w = turn(h.p, R.rot), l = Math.hypot(w[0], w[2]) || 1; flick(h.a, h.b, ground(dx, dy) || [-w[0] / l || 1, 0, -w[2] / l], s); } // 軽くたたいた時は、中心の向き
 function flick(a, b, dir, s) {
-  const o = piece.v.wrap ? dir : turn(dir, -R.rot); piece.set(piece.v, shatter(piece.v, a, b, o[0], o[2], s)); ptr.down = false; ptr.id = null;
+  const o = piece.v.wrap ? dir : turn(dir, -R.rot); piece.set(piece.v, today ? today.crack : shatter(piece.v, a, b, o[0], o[2], s)); ptr.down = false; ptr.id = null;
   const v = piece.v, c = piece.crack.hit; fall = { dx: dir[0], dz: dir[2], s, hit: turn(v.pos(...c), R.rot) }; A.play('tap', .5 + .4 * s, v.wrap ? .85 : .7); go('fall');
 }
 /** 宙に浮いて落ち、割れて散り、すぐ元の形に集まる */
@@ -211,7 +230,7 @@ function fallStep() {
   } else if (st < T3) {
     if (!broke) {
       broke = true; R.crackT = 1; A.play('crack', .6 + .4 * s, (v.wrap ? 1.2 : v.id === 'platter' ? .9 : 1.05) - .14 * s); if (!CALM_MOTION) R.cam.shake = .6 + .8 * s;
-      for (let i = 0; i < (MOBILE ? 36 : 90); i++) { const a = rand(0, TAU), q = rand(.4, 2.2); spawn(hit[0], hit[1] + .05, hit[2], Math.cos(a) * q, rand(.4, 2), Math.sin(a) * q, rand(.006, .022), .8, i % 3 ? [.62, .55, .44] : [.8, .75, .66], .95, 0); }
+      for (let i = 0; i < (MOBILE ? 36 : 90) * dense; i++) { const a = rand(0, TAU), q = rand(.4, 2.2); spawn(hit[0], hit[1] + .05, hit[2], Math.cos(a) * q, rand(.4, 2), Math.sin(a) * q, rand(.006, .022), .8, i % 3 ? [.62, .55, .44] : [.8, .75, .66], .95, 0); }
     }
     const o = st < T2 ? 1 - (1 - (st - T1) / (T2 - T1)) ** 3 : 1 - smooth(T2, T3 - .03, st), hop = st < T2 ? Math.sin((st - T1) / (T2 - T1) * Math.PI) * (.12 + .2 * s) : Math.sin(o * Math.PI) * .10;
     R.parts = piece.pieces.map((p, i) => {
@@ -225,14 +244,14 @@ function fallStep() {
 function sprinkle(w, n, k) {
   if (Math.hypot(w[0], w[1] - piece.v.cy, w[2]) > piece.v.hw + 1) return;
   piece.dust(turn(w, -R.rot), clock, CFG.DUST_AMOUNT * k); const o = w.map((v, i) => v + n[i] * .22);
-  for (let i = MOBILE ? 4 : 12; i--;) { const a = rand(0, TAU), r = rand(0, .28); spawn(o[0] + Math.cos(a) * r, o[1] + rand(.05, .3), o[2] + Math.sin(a) * r, rand(-.2, .2), rand(-.6, 0), rand(-.2, .2), rand(.006, .017), .7, GOLD[i % 3], .95); }
+  for (let i = Math.ceil((MOBILE ? 4 : 12) * dense); i--;) { const a = rand(0, TAU), r = rand(0, .28); spawn(o[0] + Math.cos(a) * r, o[1] + rand(.05, .3), o[2] + Math.sin(a) * r, rand(-.2, .2), rand(-.6, 0), rand(-.2, .2), rand(.006, .017), .7, GOLD[i % 3], .95); }
   if (Math.random() < .35) spawn(...o, rand(-.2, .2), .12, rand(-.2, .2), .30, .8, HAZE, .07, 3);
 }
 $('toDust').onclick = () => { if (state === 'draw') go('swap'); };
 let bdir = [1, 0, 0], chimed = false, revealT = CFG.REVEAL_TIME;
 function blowAway(dx, dy) { // いちばんの見せ場
   const v = piece.v, l = Math.hypot(dx, dy) || 1, { r, u } = R.C; bdir = v.round ? [0, 1, 2].map(i => r[i] * dx / l - u[i] * dy / l) : ground(dx, dy) || [1, 0, 0];
-  chimed = false; ptr.down = false; result = piece.score(); revealT = CFG.REVEAL_TIME + (v.round ? 1.2 : 0);
+  chimed = false; ptr.down = false; result = piece.score(); if (today) finishDaily(); revealT = CFG.REVEAL_TIME + (v.round ? 1.2 : 0);
   if (v.round) { rot0 = R.rot; const f = (v.wrap ? Math.PI / 2 : -Math.PI / 2) - piece.facing(); rot1 = f + Math.ceil((rot0 + 4.6 - f) / TAU) * TAU; } else rot0 = rot1 = 0;
   go('reveal'); A.play('blow'); A.level('music', .12, .1);
 }
@@ -240,15 +259,28 @@ function blowAway(dx, dy) { // いちばんの見せ場
 function onFront(f) { const v = piece.v; for (let i = 0; i < 14; i++) { const x = Math.random() * PN | 0, y = Math.random() * PN | 0, k = (y * PN + x) * 3; if (!v.wrap) { const [a, b] = v.ab(x, y, PN, PN); if (a * a + b * b > 1) continue; } const w = turn([v.Q[k], v.Q[k + 1], v.Q[k + 2]], R.rot), s = dot(w, bdir) - f; if (s > -.15 && s < .2) return w; } return null; }
 
 // ───────── 毎フレーム ─────────
-let prev = 0, slow = 0, cnt = 0, skip = false;
+let skipped = false;
+let prev = 0, skip = false, pending = null;
+// 1枚を描く間隔を測り、遅ければ画質を1段下げる。題名の画面で先に測るので、遊び始める時には決まっていることが多い
+const meter = { sum: 0, n: 0, first: 0, base: 0, off: false, calm: false };
+function applyLevel(n) { R.setLevel(n); dense = CFG.QUALITY[n].parts; maxP = Math.round(R.max * dense); meter.sum = 0; meter.n = -8; }
+function measure(raw) {
+  if (meter.off || pending !== null || raw > .25) return; if (++meter.n <= 0) return; meter.sum += raw; if (meter.n < 40) return;
+  const avg = meter.sum / meter.n, last = CFG.QUALITY.length - 1; meter.sum = meter.n = 0; if (avg <= CFG.SLOW_FRAME) { meter.calm = true; return; }
+  if (!meter.first) { meter.first = avg; meter.base = R.level; }
+  if (R.level < last) { const n = R.level + 1; if (state !== 'title' && !!CFG.QUALITY[n].lite !== !!CFG.QUALITY[R.level].lite) pending = n; else applyLevel(n); } // 描く計算の入れ替えは一瞬止まるので、場面の変わり目で
+  else { meter.off = meter.calm = true; if (avg > meter.first * .9 && avg > .032 && avg < .035) applyLevel(meter.base); } // 省電力で毎秒30枚に抑えられているだけなら、下げても変わらないので元に戻す
+  store.set('level', R.level);
+}
+/** 最初の段。前回の記録か、端末の持つ情報から決める */
+function firstLevel() { const s = store.get('level'); if (s !== null) return clamp((+s | 0) - 1, 0, CFG.QUALITY.length - 1); const m = navigator.deviceMemory || 8, c = navigator.hardwareConcurrency || 8; return MOBILE && (m <= 2 || c < 4) ? 2 : MOBILE && m <= 4 ? 1 : 0; }
 function frame(now) {
   if (TEST) return;
   requestAnimationFrame(frame); if (state === 'shelf') { prev = now; return; }
-  if (MOBILE && (state === 'title' || state === 'result') && (skip = !skip)) return; // 動きの少ない画面では、スマホは半分の回数だけ描く
+  if (MOBILE && meter.calm && (state === 'title' || state === 'result') && (skip = !skip)) return; // 動きの少ない画面では、スマホは半分の回数だけ描く
   const raw = (now - prev) / 1000, dt = Math.min(.05, raw); prev = now; st += dt; update(dt, now / 1000);
   R.draw(stepParts(dt));
-  // 重い端末では、細かさを自動で下げる
-  if (raw < .2 && (state === 'draw' || state === 'dust' || state === 'reveal')) { slow += raw; if (++cnt === 40) { if (slow / 40 > .0225 && R.scale > CFG.DPR_MIN) { R.scale = Math.max(CFG.DPR_MIN, R.scale - .25); R.resize(); } slow = cnt = 0; } }
+  if (state !== 'load' && !(skipped && (state === 'title' || state === 'result'))) measure(raw); skipped = MOBILE && meter.calm;
 }
 function update(dt, T) {
   const v = piece.v, c = R.cam, k = 1 - Math.exp(-dt * 5); for (const q in camT) c[q] = mix(c[q], camT[q], k);
@@ -289,7 +321,7 @@ function update(dt, T) {
     const E = Math.max(v.hw, v.round ? v.top_ / 2 : 0) + .65, q = clamp(st / CFG.BLOW_TIME, 0, 1), f = dot([0, v.cy, 0], bdir) + mix(-E, E + .1, q * (1.6 - .6 * q)); R.blow = [...bdir, q < 1 ? 1 : 0]; R.front = f;
     if (v.round) R.rot = mix(rot0, rot1, smooth(.7, revealT - .2, st));
     if (q < 1) {
-      for (let i = Math.round((MOBILE ? 420 : 1500) * dt); i--;) { const w = onFront(f); if (!w) continue; const s = rand(1.6, 4.6); spawn(w[0], w[1] + .02, w[2], bdir[0] * s + rand(-.4, .4), bdir[1] * s + rand(.2, 1.8), bdir[2] * s + rand(-.4, .4), rand(.006, .02), rand(.5, 1.2), GOLD[i % 3], 1, 1); }
+      for (let i = Math.round((MOBILE ? 420 : 1500) * dense * dt); i--;) { const w = onFront(f); if (!w) continue; const s = rand(1.6, 4.6); spawn(w[0], w[1] + .02, w[2], bdir[0] * s + rand(-.4, .4), bdir[1] * s + rand(.2, 1.8), bdir[2] * s + rand(-.4, .4), rand(.006, .02), rand(.5, 1.2), GOLD[i % 3], 1, 1); }
       for (let i = 0; i < 2; i++) { const w = onFront(f); if (w && w[1] > (v.round ? .35 : 0)) spawn(w[0], w[1] + .05, w[2], bdir[0] * 2.4, bdir[1] * 2.4 + .5, bdir[2] * 2.4, rand(.25, .5), .7, HAZE, .10, 3); }
     }
     if (st > .55 && !chimed) { chimed = true; A.play('gold', .25 + .65 * result.gold / 100); }
@@ -320,12 +352,12 @@ function scenery(r) {
   return r.gold >= 92 && r.strokes <= r.min && r.spill <= 5 ? 'river' : 'moon';
 }
 const statText = r => lang === 'ja' ? `${strokesText(r.strokes)}、金の付き${r.gold}%` : `${t('strokes')}: ${r.strokes}  ·  ${t('gold')}: ${r.gold}%`;
-const itemText = r => `${fullTitle()}\n${t('v_' + r.v)}${lang === 'ja' ? `「${t(scenery(r))}」` : ` – ${t(scenery(r))}\n`}${statText(r)}`;
+const itemText = r => `${fullTitle()}\n${potText(r)}${lang === 'ja' ? `「${t(scenery(r))}」` : ` – ${t(scenery(r))}\n`}${statText(r)}`;
 function stats(e, r) {
   e.innerHTML = '';
   for (const [k, val, sub] of [['strokes', strokesText(r.strokes), t('min', { n: r.min })], ['gold', r.gold + '%'], ['spill', r.spill + '%']]) { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = t(k); if (sub) dt.append(document.createElement('br'), sub); dd.textContent = val; if (k === 'strokes' && r.strokes <= r.min) dd.className = 'best'; d.append(dt, dd); e.append(d); }
 }
-function fillResult() { const r = result; $('rPot').textContent = t('v_' + r.v); $('rName').textContent = t(scenery(r)); stats($('rStats'), r); }
+function fillResult() { const r = result; $('rPot').textContent = potText(r); $('rDay').textContent = r.day ? dayNote(r) : ''; $('rName').textContent = t(scenery(r)); stats($('rStats'), r); }
 /** できた器を棚に残し、シェア用の絵を用意する */
 function keep() {
   const r = result, v = piece.v, f = piece.facing(), front = v.round ? Math.PI / 2 - f : 0;
@@ -340,7 +372,7 @@ function line(g, s, y, size, col, f = getComputedStyle(document.body).fontFamily
 const titleFont = () => getComputedStyle($('ttl')).fontFamily;
 function card(r, paint) {
   const [c, g] = paper(); paint(g, 1080); const gr = g.createLinearGradient(0, 900, 0, 1060); gr.addColorStop(0, INK + '00'); gr.addColorStop(1, INK); g.fillStyle = gr; g.fillRect(0, 900, 1080, 160); g.fillStyle = INK; g.fillRect(0, 1050, 1080, 300);
-  line(g, t('v_' + r.v), 1062, 34, '#b3a794'); line(g, t(scenery(r)), 1142, 74, '#e9bd62'); line(g, statText(r), 1212, 42, '#efe6d8'); line(g, t('title').split('|')[0], 1295, 40, '#a89a86', titleFont()); return c;
+  line(g, potText(r), 1062, 34, '#b3a794'); line(g, t(scenery(r)), 1142, 74, '#e9bd62'); line(g, statText(r), 1212, 42, '#efe6d8'); line(g, t('title').split('|')[0], 1295, 40, '#a89a86', titleFont()); return c;
 }
 
 // ───────── シェア ─────────
@@ -371,7 +403,7 @@ async function openShelf() {
   const slots = Math.max(9, Math.ceil(items.length / 3) * 3);
   for (let i = 0; i < slots; i++) {
     const it = items[i], c = document.createElement(it ? 'button' : 'div'); c.className = 'slot';
-    if (it) { const im = new Image(), u = URL.createObjectURL(it.blob); urls.push(u); im.src = u; im.alt = ''; im.loading = 'lazy'; im.style.width = potW(it) + '%'; const s = document.createElement('span'); s.textContent = t(scenery(it)); c.append(im, s); c.setAttribute('aria-label', `${t('v_' + it.v)} ${t(scenery(it))}`); c.onclick = () => openItem(it, u); }
+    if (it) { const im = new Image(), u = URL.createObjectURL(it.blob); urls.push(u); im.src = u; im.alt = ''; im.loading = 'lazy'; im.style.width = potW(it) + '%'; const s = document.createElement('span'); s.textContent = it.day ? `${dateText(it.day)} ${t(scenery(it))}` : t(scenery(it)); c.append(im, s); c.setAttribute('aria-label', `${potText(it)} ${t(scenery(it))}`); c.onclick = () => openItem(it, u); }
     box.append(c);
   }
   shelfOffer = offer = { text: `${fullTitle()}\n${t('shelf')}: ${items.length}`, blob: null }; if (items.length) shelfCard(items.slice(0, 9)).then(c => { const mine = shelfOffer; c.toBlob(b => mine.blob = b, 'image/jpeg', .9); });
@@ -386,33 +418,33 @@ async function shelfCard(items) { // 棚をそのまま1枚の絵にする
   line(g, t('title').split('|')[0], c.height - 60, 48, '#a89a86', titleFont()); return c;
 }
 function openItem(it, u) {
-  A.play('tap', .4, 1.2); $('iImg').src = u; $('iPot').textContent = t('v_' + it.v); $('iName').textContent = t(scenery(it)); stats($('iStats'), it); $('dItem').showModal(); offer = { text: itemText(it), blob: null }; const mine = offer;
-  load(u).then(im => card(it, (g, W) => { const gr = g.createRadialGradient(540, 420, 60, 540, 520, 760); gr.addColorStop(0, '#4a3526'); gr.addColorStop(1, INK); g.fillStyle = gr; g.fillRect(0, 0, W, W); const k = Math.min(860 / im.width, 820 / im.height), w = im.width * k, h = im.height * k; g.shadowColor = '#000'; g.shadowBlur = 50; g.shadowOffsetY = 18; g.drawImage(im, 540 - w / 2, 520 - h / 2, w, h); g.shadowColor = 'transparent'; }).toBlob(b => mine.blob = b, 'image/jpeg', .9));
+  A.play('tap', .4, 1.2); $('iImg').hidden = !u; if (u) $('iImg').src = u; $('iPot').textContent = potText(it); $('iDay').textContent = it.day === dayNo() ? dayNote(it) : ''; $('iName').textContent = t(scenery(it)); stats($('iStats'), it); $('dItem').showModal(); offer = { text: itemText(it), blob: null }; const mine = offer;
+  if (u) load(u).then(im => card(it, (g, W) => { const gr = g.createRadialGradient(540, 420, 60, 540, 520, 760); gr.addColorStop(0, '#4a3526'); gr.addColorStop(1, INK); g.fillStyle = gr; g.fillRect(0, 0, W, W); const k = Math.min(860 / im.width, 820 / im.height), w = im.width * k, h = im.height * k; g.shadowColor = '#000'; g.shadowBlur = 50; g.shadowOffsetY = 18; g.drawImage(im, 540 - w / 2, 520 - h / 2, w, h); g.shadowColor = 'transparent'; }).toBlob(b => mine.blob = b, 'image/jpeg', .9));
 }
 $('dItem').addEventListener('close', () => { offer = shelfOffer; });
 
 // ───────── ボタン ─────────
 const press = (id, f) => $(id).addEventListener('click', () => { A.unlock(); A.play('tap', .6); f(); });
-press('bStart', () => go('flick')); press('bAgain', () => go('flick')); press('bNext', () => { choose(VESSELS[(VESSELS.indexOf(piece.v) + 1) % VESSELS.length]); go('flick'); });
+press('bStart', () => go('flick')); press('bDaily', openDaily); press('bAgain', () => go('flick')); press('bNext', () => { choose(VESSELS[(VESSELS.indexOf(piece.v) + 1) % VESSELS.length]); go('flick'); });
 press('bHome', () => go('title')); press('bBack', () => { endStroke(); A.level('powder', 0); go('title'); });
 press('bShelf', () => go('shelf')); press('bShelf2', () => go('shelf')); press('bShelfBack', () => go('title')); press('bShelfPlay', () => go('flick'));
 press('bHow', () => { $('dHow').showModal(); $('dHow').scrollTop = 0; }); press('bLang', () => $('dLang').showModal());
 const mute = () => document.body.classList.toggle('muted', A.isMuted()); $('bMute').onclick = () => { A.setMuted(!A.isMuted()); A.unlock(); mute(); $('bMute').setAttribute('aria-pressed', A.isMuted()); }; mute();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('.x')) d.close(); }));
-document.addEventListener('visibilitychange', () => { A.pause(document.hidden); if (document.hidden) { endStroke(); ptr.down = false; ptr.id = null; ptr.turn = false; } });
+document.addEventListener('visibilitychange', () => { A.pause(document.hidden); if (state === 'title') mark(); if (document.hidden) { endStroke(); ptr.down = false; ptr.id = null; ptr.turn = false; } });
 addEventListener('contextmenu', e => { if (e.target === cv) e.preventDefault(); });
 addEventListener('resize', () => { if (R) { R.resize(); framing(); } });
 
 // ───────── 読み込み ─────────
 (async () => {
-  try { piece = new Piece(); piece.demo(); R = new Renderer(cv, piece, MOBILE); } catch (e) { console.error(e); $('loading').textContent = t('err'); return; }
+  try { piece = new Piece(); piece.demo(); R = new Renderer(cv, piece, MOBILE, firstLevel()); } catch (e) { console.error(e); $('loading').textContent = t('err'); return; }
   cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => location.reload());
-  maxP = R.max; framing(); Object.assign(R.cam, camT); prev = performance.now(); requestAnimationFrame(frame);
+  dense = CFG.QUALITY[R.level].parts; maxP = Math.round(R.max * dense); framing(); Object.assign(R.cam, camT); prev = performance.now(); requestAnimationFrame(frame);
   await Promise.all([A.loadAudio(p => $('lbar').style.transform = `scaleX(${p})`), document.fonts?.load('40px Yuji', '金継ぎ一筆').catch(() => {})]);
   go('title');
 })();
 if (TEST) window.__g = {
-  get s() { return { state, clock, traced: piece.traced, cov: piece.coverage(), result }; }, get R() { return R; }, piece: () => piece, get crack() { return piece.crack; }, flick,
+  get s() { return { state, clock, traced: piece.traced, cov: piece.coverage(), result }; }, get R() { return R; }, piece: () => piece, get crack() { return piece.crack; }, flick, level: n => applyLevel(n), measure, meter,
   tick(ms) { for (; ms > 0; ms -= 16) { vt += 16; st += .016; update(.016, vt / 1000); R.camera(R.c.width, R.c.height); this.n = stepParts(.016); } },
   finish(r) { result = r; go('result'); }, draw() { R.draw(this.n || 0); },
   ev(k, x, y, type = 'touch') { const e = { clientX: x, clientY: y, timeStamp: vt, pointerId: 1, pointerType: type, button: 0 }; (k === 'move' ? move : k === 'down' ? down : up)(e); },

@@ -46,7 +46,7 @@ export const CFG = {
   // 粉
   DUST_R: 0.44,        // ひと振りの広さ
   DUST_AMOUNT: 0.30,   // ひと振りの濃さ
-  DUST_DONE: 0.93,     // 皿がこれだけ隠れたら、吹く番へ
+  DUST_DONE: 0.93,     // 器がこれだけ隠れたら、吹く番へ
   PARTICLES_PC: 1500, PARTICLES_MOBILE: 420,
 
   // 吹く
@@ -57,6 +57,10 @@ export const CFG = {
 
   // 画質（端末の画素の倍率の上限）
   DPR_PC: 2, DPR_MOBILE: 1.5, DPR_MIN: 1,
+  // 重い端末では、上から順に自動で下げる。dpr=上の倍率への掛け算 parts=粒の数への掛け算
+  // lite=机と粉と地の模様を簡単に描く（漆と金の線の計算は、どの段でも同じ）
+  QUALITY: [{ dpr: 1, parts: 1 }, { dpr: .85, parts: .6 }, { dpr: .85, parts: .4, lite: true }, { dpr: .66, parts: .25, lite: true }],
+  SLOW_FRAME: 0.0225,  // 1枚の平均がこれより長いと、1段下げる（秒）
 };
 
 // 題名の画面に出す、決まったひび。座標は (右, 手前)

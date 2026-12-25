@@ -1,8 +1,8 @@
 // 描画（WebGL2 を直接使う。外部ライブラリなし）
-import { CFG } from './config.js?v=da714edd';
-import * as S from './shaders.js?v=da714edd';
-import { TMAX } from './plate.js?v=da714edd';
-import { PN } from './vessels.js?v=da714edd';
+import { CFG } from './config.js?v=c55702dc';
+import * as S from './shaders.js?v=c55702dc';
+import { TMAX } from './plate.js?v=c55702dc';
+import { PN } from './vessels.js?v=c55702dc';
 
 const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -46,12 +46,12 @@ function noiseTex() { // 継ぎ目のない模様。R,B=なめらか G=粒 A=貫
 }
 
 export class Renderer {
-  constructor(canvas, piece, mobile) {
+  constructor(canvas, piece, mobile, level = 0) {
     const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('webgl2');
     this.c = canvas; this.piece = piece; this.mobile = mobile;
-    this.scale = Math.min(devicePixelRatio || 1, mobile ? CFG.DPR_MOBILE : CFG.DPR_PC);
-    this.prog = { pot: this.program(S.potVS, S.potFS), wall: this.program(S.wallVS, S.wallFS), table: this.program(S.tableVS, S.tableFS), tool: this.program(S.toolVS, S.toolFS), part: this.program(S.partVS, S.partFS) };
+    this.progs = {}; this.max = mobile ? CFG.PARTICLES_MOBILE : CFG.PARTICLES_PC; this.level = -1;
+    this.prog = { wall: this.program(S.wallVS, S.wallFS), tool: this.program(S.toolVS, S.toolFS), part: this.program(S.partVS, S.partFS) };
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     this.tNoise = this.tex(gl.RGBA8, gl.RGBA, 256, 256, noiseTex(), 'rep');
     this.meshes = {};
@@ -60,7 +60,6 @@ export class Renderer {
     this.mBrush = this.mesh(this.lathe([[0, 0, dark], [.009, .025, dark], [.018, .07, dark], [.0225, .115, dark], [.021, .14, dark], [.026, .141, red], [.027, .20, red], [.024, .201, bam], [.026, .5, bam], [.0275, .505, bam], [.026, .51, bam], [.027, .9, bam], [.0285, .905, bam], [.026, .91, bam], [.022, 1.42, bam], [.015, 1.45, red], [0, 1.46, red]]));
     const hair = [.40, .32, .235, 0], hair2 = [.60, .49, .35, 0];
     this.mDuster = this.mesh(this.lathe([[0, 0, hair2], [.10, .008, hair2], [.165, .04, hair2], [.19, .10, hair2], [.18, .2, hair], [.13, .32, hair], [.085, .41, hair], [.075, .43, hair], [.085, .431, red], [.088, .47, red], [.085, .52, red], [.05, .53, bam], [.046, .85, bam], [.045, 1.2, bam], [.03, 1.28, red], [0, 1.29, red]], 24));
-    this.max = mobile ? CFG.PARTICLES_MOBILE : CFG.PARTICLES_PC;
     this.pd = new Float32Array(this.max * 8); this.vp = gl.createVertexArray(); this.vb = gl.createBuffer();
     gl.bindVertexArray(this.vp); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, this.pd.byteLength, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); gl.bindVertexArray(null);
@@ -68,7 +67,13 @@ export class Renderer {
     this.light = [-1.7, 2.1, -1.5]; this.amb = .5; this.dim = 1; this.crackT = 1; this.now = 0; this.rot = 0;
     this.blow = [1, 0, 0, 0]; this.front = -9; this.tool = null; this.shadow = 1;
     this.parts = null; // 器の置き方。null=そのまま、配列=[{id, m}]（id 0 は器全体）
-    this.resize(); this.camera(this.c.width, this.c.height);
+    this.setLevel(level); this.camera(this.c.width, this.c.height);
+  }
+  /** 画質の段。0=いちばん細かい */
+  setLevel(n) {
+    this.level = n; const q = CFG.QUALITY[n], k = q.lite ? 'lite' : 'full', L = q.lite ? '\n#define LITE\n' : '', f = s => s.replace('\n', '\n' + L);
+    this.progs[k] ||= { pot: this.program(S.potVS, f(S.potFS)), table: this.program(S.tableVS, f(S.tableFS)) }; Object.assign(this.prog, this.progs[k]);
+    const cap = Math.min(devicePixelRatio || 1, this.mobile ? CFG.DPR_MOBILE : CFG.DPR_PC); this.scale = Math.min(cap, Math.max(CFG.DPR_MIN, cap * q.dpr)); this.resize();
   }
   program(vs, fs) {
     const gl = this.gl, p = gl.createProgram();

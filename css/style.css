@@ -63,6 +63,11 @@ dt { font-size: 14px; line-height: 1.35; color: var(--dim); overflow-wrap: anywh
 
 #bNext { margin-bottom: 10px; } .pot { color: var(--dim); font-size: 15px; line-height: 1.4; } #result dl { margin: 8px 0 14px; }
 
+/* 今日の一椀 */
+#bDaily { width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; } #dDone { font-style: normal; } .two { width: 100%; }
+.day { color: var(--dim); font-size: 15px; line-height: 1.4; margin-bottom: 12px; } .day:empty { display: none; } #dItem .day { margin: 0 0 14px; }
+.daily #bNext, .daily #bAgain, .daily #pots, .locked #bBack { display: none !important; } .daily #result .row:has(#bShare) { grid-template-columns: 1fr; } .daily #bShare { background: var(--gold); color: #1d1408; font-size: 20px; }
+
 /* 棚 */
 #shelf { background: linear-gradient(#17110e, #0f0c0b); align-items: center; } #shelf h2 { font-weight: 500; font-size: 26px; line-height: 48px; }
 #rackBox { pointer-events: auto; position: relative; flex: 1; min-height: 0; width: min(760px, 100%); overflow-y: auto; overscroll-behavior: contain; margin: 8px 0 14px; } [data-state=shelf] #rackBox { touch-action: pan-y; }

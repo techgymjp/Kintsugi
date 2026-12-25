@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="stylesheet" href="css/style.css?v=da714edd">
-<link rel="modulepreload" href="js/config.js?v=da714edd"><link rel="modulepreload" href="js/plate.js?v=da714edd"><link rel="modulepreload" href="js/cracks.js?v=da714edd"><link rel="modulepreload" href="js/vessels.js?v=da714edd"><link rel="modulepreload" href="js/shelf.js?v=da714edd"><link rel="modulepreload" href="js/render.js?v=da714edd"><link rel="modulepreload" href="js/shaders.js?v=da714edd"><link rel="modulepreload" href="js/audio.js?v=da714edd"><link rel="modulepreload" href="js/i18n.js?v=da714edd">
+<link rel="stylesheet" href="css/style.css?v=c55702dc">
+<link rel="modulepreload" href="js/config.js?v=c55702dc"><link rel="modulepreload" href="js/plate.js?v=c55702dc"><link rel="modulepreload" href="js/cracks.js?v=c55702dc"><link rel="modulepreload" href="js/vessels.js?v=c55702dc"><link rel="modulepreload" href="js/shelf.js?v=c55702dc"><link rel="modulepreload" href="js/render.js?v=c55702dc"><link rel="modulepreload" href="js/shaders.js?v=c55702dc"><link rel="modulepreload" href="js/audio.js?v=c55702dc"><link rel="modulepreload" href="js/i18n.js?v=c55702dc">
 </head>
 <body data-state="load">
 <canvas id="gl"></canvas>
@@ -34,8 +34,8 @@
   <div class="acts">
     <div id="loading"><span data-t="loading"></span><i><b id="lbar"></b></i></div>
     <button id="bStart" class="main" data-t="start"></button>
-    <button id="bShelf" class="txt ready" data-t="shelf"></button>
-    <button id="bHow" class="txt ready" data-t="how"></button>
+    <button id="bDaily" class="line ready"><span data-t="daily"></span><i id="dDone" hidden>✓</i></button>
+    <div class="row two"><button id="bShelf" class="txt ready" data-t="shelf"></button><button id="bHow" class="txt ready" data-t="how"></button></div>
     <button id="bLang" class="ico ready" data-l="lang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button>
   </div>
 </main>
@@ -45,6 +45,7 @@
     <p id="rPot" class="pot"></p>
     <h2 id="rName"></h2>
     <dl id="rStats"></dl>
+    <p id="rDay" class="day"></p>
     <button id="bNext" class="main" data-t="next"></button>
     <div class="row"><button id="bAgain" class="line" data-t="again"></button><button id="bShare" class="line" data-t="share"></button></div>
     <div class="row"><button id="bShelf2" class="txt" data-t="shelf"></button><button id="bHome" class="txt" data-t="home"></button></div>
@@ -69,19 +70,19 @@
     <li><svg viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="25" fill="#5d7069"/><path d="M16 12l6 11-3 7 13 7 3 12" stroke="#f0c25c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 20h24M36 28h20M47 14l7 6-7 6" stroke="#efe6d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="how3"></span></li>
   </ol>
   <p class="pc" data-t="pc"></p>
-  <ul class="tips"><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li><li data-t="tip5"></li><li data-t="tip6"></li></ul>
+  <ul class="tips"><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li><li data-t="tip5"></li><li data-t="tip6"></li><li data-t="tip7"></li></ul>
   <p class="note" data-t="note"></p>
   <button class="x" data-t="close"></button>
 </dialog>
 
 <dialog id="dLang" aria-labelledby="hLang"><h2 id="hLang" tabindex="-1" autofocus data-t="lang"></h2><div id="langs"></div><button class="x" data-t="close"></button></dialog>
 
-<dialog id="dItem" aria-labelledby="iName"><img id="iImg" alt=""><p id="iPot" class="pot"></p><h2 id="iName" tabindex="-1" autofocus></h2><dl id="iStats"></dl><button id="iShare" class="line" data-t="share"></button><button class="x" data-t="close"></button></dialog>
+<dialog id="dItem" aria-labelledby="iName"><img id="iImg" alt=""><p id="iPot" class="pot"></p><h2 id="iName" tabindex="-1" autofocus></h2><dl id="iStats"></dl><p id="iDay" class="day"></p><button id="iShare" class="line" data-t="share"></button><button class="x" data-t="close"></button></dialog>
 
 <dialog id="dShare" aria-labelledby="hShare"><h2 id="hShare" tabindex="-1" autofocus data-t="share"></h2><div class="g">
   <a class="btn" id="sX" target="_blank" rel="noopener">X</a><a class="btn" id="sF" target="_blank" rel="noopener">Facebook</a>
   <button id="sCopy" data-t="copy"></button><button id="sSave" data-t="save"></button></div><button class="x" data-t="close"></button></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=da714edd"></script>
+<script type="module" src="js/main.js?v=c55702dc"></script>
 </body>
 </html>

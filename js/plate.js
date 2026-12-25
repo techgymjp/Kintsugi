@@ -1,8 +1,8 @@
 // 器の表面の漆・粉・金の状態と、できばえの計算。描画には依存しない。
 // 距離はすべて、器の表面の3D位置で測る（どの形の器でも同じ計算で済む）。
-import { CFG } from './config.js?v=da714edd';
-import { PN, VESSELS } from './vessels.js?v=da714edd';
-import { sample } from './cracks.js?v=da714edd';
+import { CFG } from './config.js?v=c55702dc';
+import { PN, VESSELS } from './vessels.js?v=c55702dc';
+import { sample } from './cracks.js?v=c55702dc';
 export const TMAX = 40;
 const SDK = 127 / 0.06, CD = .06;             // 輪郭までの距離、ひびまでの距離を1バイトに収める幅
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2;
@@ -46,16 +46,18 @@ export class Piece {
   }
   // ひびで区切られた破片に番号を付ける（1から）。割れて散る動きに使う
   pieceMap() {
-    const v = this.v, { W, H, P } = v, n = W * H, a = this.pmap.fill(0), dist = this.cdist, wall = .009 / CD * 255, q = new Int32Array(n), out = []; let id = 0;
-    const open = k => { if (dist[k] < wall) return false; if (v.wrap) return true; const [x, y] = v.ab(k % W, k / W | 0); return x * x + y * y < .99; };
+    const v = this.v, F = v.W, P = v.P, W = F / 2, H = v.H / 2, n = W * H, a = new Uint8Array(n), D = this.cdist, dist = new Uint8Array(n), wall = .009 / CD * 255, q = new Int32Array(n), out = []; let id = 0; // 縦横半分の細かさで分けて、最後に広げる（遅い端末で、割る瞬間に止まらないように）
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = (y * F + x) * 2; dist[y * W + x] = Math.min(D[k], D[k + 1], D[k + F], D[k + F + 1]); }
+    const open = k => { if (dist[k] < wall) return false; if (v.wrap) return true; const [x, y] = v.ab(k % W, k / W | 0, W, H); return x * x + y * y < .99; };
     const around = (k, f) => { const x = k % W; if (x) f(k - 1); else if (v.wrap) f(k + W - 1); if (x < W - 1) f(k + 1); else if (v.wrap) f(k - W + 1); if (k >= W) f(k - W); if (k < n - W) f(k + W); };
-    for (let k0 = 0; k0 < n; k0 += 7) {
+    for (let k0 = 0; k0 < n; k0 += 3) {
       if (a[k0] || !open(k0)) continue; let h = 0, m = 0, sx = 0, sy = 0, sz = 0; id++; q[m++] = k0; a[k0] = id;
-      while (h < m) { const k = q[h++]; sx += P[k * 3]; sy += P[k * 3 + 1]; sz += P[k * 3 + 2]; around(k, j => { if (!a[j] && open(j)) { a[j] = id; q[m++] = j; } }); }
+      while (h < m) { const k = q[h++]; const f = ((k / W | 0) * F + k % W) * 6; sx += P[f]; sy += P[f + 1]; sz += P[f + 2]; around(k, j => { if (!a[j] && open(j)) { a[j] = id; q[m++] = j; } }); }
       if (m < n * .006) { for (let i = 0; i < m; i++) a[q[i]] = 255; id--; } else out.push({ id, c: [sx / m, sy / m, sz / m], size: m / n }); // 小さすぎる所は隣に混ぜる
     }
     let m = 0; for (let k = 0; k < n; k++) { if (a[k] === 255) a[k] = 0; if (a[k]) q[m++] = k; }
     for (let h = 0; h < m; h++) { const k = q[h]; around(k, j => { if (!a[j]) { a[j] = a[k]; q[m++] = j; } }); }
+    for (let y = 0; y < v.H; y++) for (let x = 0; x < F; x++) this.pmap[y * F + x] = a[(y >> 1) * W + (x >> 1)];
     this.pieces = out;
   }
   idAt(a, b) { const [x, y] = this.v.px(a, b); return this.pmap[clamp(Math.round(y), 0, this.v.H - 1) * this.v.W + clamp(Math.round(x), 0, this.v.W - 1)]; }

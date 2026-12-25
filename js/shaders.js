@@ -45,12 +45,16 @@ void main(){
   // うわぐすり。くぼみや下ほど厚くたまって濃く、ふちは薄くて土が透ける
   float pool=smoothstep(.2,.8,n1.r)*.75+.25*n2.r;
   vec3 g=mix(uG0,uG1,pool); g*=.94+.12*n2.r;
-  vec4 n3=texture(uNoise,nu*2.); float edge=max(vT.z, uKind.x>.5?smoothstep(.945,1.,vE.x):smoothstep(.035,.0,vE.x));
+  float edge=max(vT.z, uKind.x>.5?smoothstep(.945,1.,vE.x):smoothstep(.035,.0,vE.x));
   float th=vE.y, c=vE.x, wob=(n2.r-.5)*.012;
   if(uPat.x>.5&&uPat.x<1.5){ float a=smoothstep(uPat.z+.006,uPat.z-.006,abs(c-uPat.y+wob)); if(uKind.x>.5||uPat.z<.02) a=max(a,smoothstep(.006,.0,abs(c-uPat.w+wob*.6))); g=mix(g,uPatC,a*(.72+.28*n2.r)*(uKind.x>.5?1.:vT.w)); }
   if(uPat.x>1.5){ float q=abs(fract(th*uPat.y)-.5)*2.; float a=smoothstep(uPat.z,uPat.z-.09,q+wob*3.)*vT.w*smoothstep(.36,.42,c)*smoothstep(.97,.93,c); g=mix(g,uPatC,a*(.62+.38*n2.r)); }
+#ifndef LITE
+  vec4 n3=texture(uNoise,nu*2.);
   g*=1.-.5*smoothstep(.90,1.,n3.g)*smoothstep(.55,.8,n2.b);          // 鉄の粒
-  g*=1.-uKind.y*n3.a;                                    // 貫入
+  g*=1.-uKind.y*n3.a;
+#endif
+//                                    // 貫入
   vec3 clayC=vec3(.27,.155,.085)*(.75+.5*n2.r)*(.85+.3*n2.g);
   g=mix(g,vec3(.20,.105,.052)*(.8+.4*n2.r),edge*.8);
   float bare=vT.w*smoothstep(.115,.095,vO.y+(n1.r-.5)*.035); g=mix(g,clayC,bare);
@@ -94,10 +98,17 @@ void main(){
   if(uBlow.w>0.){
     float p=texture(uPow,uv).r, tq=n2.r*.45+n2.g*.35, c2=smoothstep(tq*.8,tq*.8+.18,p);
     c2*=smoothstep(-.02,.10,dot(vP,uBlow.xyz)-uFront+(n1.r-.5)*.7+(n2.r-.5)*.16);
-    vec4 f=texture(uNoise,nu*8.); float lum=f.g*.42+n2.r*.40+n1.b*.30;
+#ifdef LITE
+    vec4 f=n2.gbra;
+#else
+    vec4 f=texture(uNoise,nu*8.);
+#endif
+    float lum=f.g*.42+n2.r*.40+n1.b*.30;
     vec3 Np=normalize(N0+(vec3(f.g,f.r,f.b)-.5)*.55-clamp(gh3,-.4,.4));
     vec3 pc=mix(vec3(.23,.125,.030),vec3(.72,.45,.14),lum)*(sky*uAmb*.9+warm*(.10*key+max(dot(Np,L),0.)*key*.95))*ao;
+#ifndef LITE
     pc+=vec3(1.,.80,.40)*smoothstep(.88,1.,texture(uNoise,nu*3.).g)*pow(max(dot(Np,normalize(L+V)),0.),9.)*2.2;
+#endif
     col=mix(col,pc,c2);
   }
   o=vec4(film(col*1.15),1.);
@@ -124,19 +135,32 @@ ${ROOM}
 void main(){
   vec2 p=vP.xz; vec3 V=normalize(uCam-vP), Lv=uL-vP, L=normalize(Lv), W=normalize(uL);
   // 古い板の木目
+#ifdef LITE
+  vec4 b=texture(uNoise,vec2(p.x*.11,p.y*2.1)), c=texture(uNoise,vec2(p.x*.55,p.y*9.)); float g=.11+b.r*.45+c.r*.44;
+  vec3 w=mix(vec3(.0085,.0048,.0032),vec3(.060,.031,.017),smoothstep(.22,.82,g))*.9;
+#else
   vec4 w0=texture(uNoise,vec2(p.x*.035+floor(p.y*.42+.31)*.37,p.y*.10)); float yy=p.y+(w0.r-.5)*.30+floor(p.y*.42+.31)*.23;
   float ring=.5+.5*sin(yy*30.+w0.b*14.); vec4 b=texture(uNoise,vec2(p.x*.11,yy*2.1)), c=texture(uNoise,vec2(p.x*.55,yy*9.));
   float g=ring*.22+b.r*.36+c.r*.42;
   vec3 w=mix(vec3(.0085,.0048,.0032),vec3(.060,.031,.017),smoothstep(.22,.82,g)); w*=.72+.5*c.g*smoothstep(.3,.7,c.b);
   float seam=abs(fract(p.y*.42+.31)-.5); w*=mix(.2,1.,smoothstep(.0,.010,.5-seam));
+#endif
   // 器の影：光へ向かう途中に器があるかを、5つの高さで見る
-  float sh=1.; for(int i=0;i<5;i++){ vec3 q=uR[i]; float d=length(p+Lv.xz*(q.y/max(uL.y,.1))); sh=min(sh,mix(1.,smoothstep(q.x-q.z*.8,q.x+q.z,d),.93)); }
+  float sh=1.; 
+#ifdef LITE
+  for(int i=0;i<5;i+=2)
+#else
+  for(int i=0;i<5;i++)
+#endif
+  { vec3 q=uR[i]; float d=length(p+Lv.xz*(q.y/max(uL.y,.1))); sh=min(sh,mix(1.,smoothstep(q.x-q.z*.8,q.x+q.z,d),.93)); }
   float con=smoothstep(uR[0].x*.80,uR[0].x*1.0+.34,length(p)); con=.18+.82*con;
   sh=mix(1.,sh,uShadow); con=mix(1.,con,uShadow);
   float key=3.4/(1.+.33*dot(Lv,Lv)); vec3 N=normalize(vec3((b.r-.5)*.05,1.,(c.r-.5)*.10));
   vec3 col=w*(vec3(.55,.67,.85)*uAmb*1.1*con+vec3(1.,.89,.74)*key*max(L.y,0.)*sh*(.4+.6*con));
+#ifndef LITE
   float fr=.04+.96*pow(1.-max(dot(N,V),0.),5.);
   col+=room(reflect(-V,N),W,.30)*fr*(1.1+1.2*g)*sh*con;
+#endif
   if(uBlow.w>0.){ float r0=uR[4].x>uR[1].x?uR[4].x:uR[1].x; float q=smoothstep(r0+.75,r0-.05,length(p)); float s=smoothstep(1.-q*.17,1.,texture(uNoise,p*2.1).g)*uBlow.w;
     s*=smoothstep(-.1,.2,dot(vP,uBlow.xyz)-uFront); col=mix(col,vec3(.50,.29,.07)*(.3+.7*sh),s*.8); }
   col*=smoothstep(4.4,.8,length(p))*uDim;
