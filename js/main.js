@@ -1,12 +1,12 @@
-import { CFG } from './config.js?v=2d2e6baf';
-import { Piece, smooth, d3 } from './plate.js?v=2d2e6baf';
-import { VESSELS, byId, PN } from './vessels.js?v=2d2e6baf';
-import { shatter, sample, daily as dailyOf } from './cracks.js?v=2d2e6baf';
-import { Renderer, pose, turn } from './render.js?v=2d2e6baf';
-import * as Shelf from './shelf.js?v=2d2e6baf';
-import * as A from './audio.js?v=2d2e6baf';
-import * as Ads from './ads.js?v=2d2e6baf';
-import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=2d2e6baf';
+import { CFG } from './config.js?v=66c9450f';
+import { Piece, smooth, d3 } from './plate.js?v=66c9450f';
+import { VESSELS, byId, PN } from './vessels.js?v=66c9450f';
+import { shatter, sample, daily as dailyOf } from './cracks.js?v=66c9450f';
+import { Renderer, pose, turn } from './render.js?v=66c9450f';
+import * as Shelf from './shelf.js?v=66c9450f';
+import * as A from './audio.js?v=66c9450f';
+import * as Ads from './ads.js?v=66c9450f';
+import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=66c9450f';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], TAU = Math.PI * 2;
@@ -391,9 +391,10 @@ function card(r, paint) {
 // ───────── シェア ─────────
 let offer = null, toastT;
 function toast(k) { const e = $('toast'); e.textContent = t(k); e.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('in'), 1800); }
+const shareText = () => `${offer.text}\n#techgym`; // 共有文は、どの共有先でもここを通る
 const shareUrl = () => `${URL_}?lang=${lang}`;
 async function share() {
-  A.play('tap', .6); if (!offer) return; const { text, blob } = offer, url = shareUrl(), file = blob && new File([blob], 'kintsugi.jpg', { type: 'image/jpeg' });
+  A.play('tap', .6); if (!offer) return; const { blob } = offer, text = shareText(), url = shareUrl(), file = blob && new File([blob], 'kintsugi.jpg', { type: 'image/jpeg' });
   if (Ads.NATIVE) return nativeShare(`${text}\n${url}`, blob);
   if (navigator.share) {
     const d = file && navigator.canShare?.({ files: [file] }) ? { files: [file], text: `${text}\n${url}` } : { text, url };
@@ -411,7 +412,7 @@ async function nativeShare(text, blob) {
 }
 for (const id of ['bShare', 'iShare', 'bShelfShare']) $(id).onclick = share;
 $('sCopy').onclick = async () => {
-  const s = `${offer.text}\n${shareUrl()}`;
+  const s = `${shareText()}\n${shareUrl()}`;
   try { await navigator.clipboard.writeText(s); } catch { const a = document.createElement('textarea'); a.value = s; $('dShare').append(a); a.select(); document.execCommand('copy'); a.remove(); }
   $('dShare').close(); toast('copied');
 };

@@ -1,8 +1,8 @@
 // 器の表面の漆・粉・金の状態と、できばえの計算。描画には依存しない。
 // 距離はすべて、器の表面の3D位置で測る（どの形の器でも同じ計算で済む）。
-import { CFG } from './config.js?v=2d2e6baf';
-import { PN, VESSELS } from './vessels.js?v=2d2e6baf';
-import { sample } from './cracks.js?v=2d2e6baf';
+import { CFG } from './config.js?v=66c9450f';
+import { PN, VESSELS } from './vessels.js?v=66c9450f';
+import { sample } from './cracks.js?v=66c9450f';
 export const TMAX = 40;
 const SDK = 127 / 0.06, CD = .06;             // 輪郭までの距離、ひびまでの距離を1バイトに収める幅
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2;
