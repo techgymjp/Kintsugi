@@ -10,7 +10,7 @@ html:lang(ur) body { font-family: "Noto Nastaliq Urdu", "Geeza Pro", "Noto Naskh
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 button, a.btn { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; touch-action: manipulation; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.scr { position: fixed; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); display: flex; flex-direction: column; }
+.scr { position: fixed; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; padding: max(20px, var(--safe-area-inset-top, env(safe-area-inset-top))) max(20px, var(--safe-area-inset-right, env(safe-area-inset-right))) max(24px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom))) max(20px, var(--safe-area-inset-left, env(safe-area-inset-left))); display: flex; flex-direction: column; }
 [data-state=title] #title, [data-state=load] #title, [data-state=result] #result, [data-state=shelf] #shelf { opacity: 1; visibility: visible; }
 .scr button, .scr a { pointer-events: auto; }
 
@@ -32,27 +32,27 @@ html:lang(ur) #ttl, html:lang(ta) #ttl { line-height: 1.5; font-size: clamp(32px
 
 /* 上の角の印 */
 .ico { width: 48px; height: 48px; display: grid; place-items: center; pointer-events: auto; } .ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-#bMute { position: fixed; z-index: 3; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); } #bBack { position: fixed; z-index: 3; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); display: none; }
+#bMute { position: fixed; z-index: 3; top: max(8px, var(--safe-area-inset-top, env(safe-area-inset-top))); right: max(8px, var(--safe-area-inset-right, env(safe-area-inset-right))); } #bBack { position: fixed; z-index: 3; top: max(8px, var(--safe-area-inset-top, env(safe-area-inset-top))); left: max(8px, var(--safe-area-inset-left, env(safe-area-inset-left))); display: none; }
 .muted #bMute .on { display: none; } body:not(.muted) #bMute .off { display: none; }
 :is([data-state=flick], [data-state=fall], [data-state=draw], [data-state=swap], [data-state=dust], [data-state=blow]) #bBack { display: grid; }
 
 /* 遊んでいる間 */
-#hud { position: fixed; inset: 0; pointer-events: none; text-align: center; padding: calc(max(8px, env(safe-area-inset-top)) + 21px) 64px 0; }
+#hud { position: fixed; inset: 0; pointer-events: none; text-align: center; padding: calc(max(8px, var(--safe-area-inset-top, env(safe-area-inset-top))) + 21px) 64px 0; }
 #bar { height: 6px; max-width: 420px; margin: 0 auto; border-radius: 3px; background: #ffffff1f; overflow: hidden; direction: ltr; }
 #fill { display: block; height: 100%; background: linear-gradient(#8d8a88, #f7f3ee 35%, #57514d); transform-origin: left; } .late #fill { background: linear-gradient(#a3643c, #e79a62 35%, #6b3a1f); }
 :is([data-state=title], [data-state=load], [data-state=reveal], [data-state=result], [data-state=shelf]) #hud { display: none; }
 #hint { font-size: clamp(18px, 5vw, 24px); line-height: 1.45; margin: 22px -40px 0; opacity: 0; text-shadow: 0 1px 8px #000, 0 0 2px #000; text-wrap: balance; } #hint.in { animation: hin .4s both; } @keyframes hin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
-#toDust { position: fixed; bottom: max(28px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); pointer-events: auto; border: 1px solid var(--gold); color: var(--gold); background: #120f0ecc; border-radius: 4px; min-height: 52px; padding: 8px 28px; font-size: 18px; max-width: 86vw; }
+#toDust { position: fixed; bottom: max(28px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); left: 50%; transform: translateX(-50%); pointer-events: auto; border: 1px solid var(--gold); color: var(--gold); background: #120f0ecc; border-radius: 4px; min-height: 52px; padding: 8px 28px; font-size: 18px; max-width: 86vw; }
 body:not([data-state=draw]) #toDust { display: none; }
 #cnt { display: inline-block; margin-top: 6px; font-size: 17px; line-height: 1.4; color: var(--gold); text-shadow: 0 1px 8px #000, 0 0 2px #000; } #cnt.over { color: #e79a62; } #cnt.pop { animation: pop .35s; } @keyframes pop { 40% { transform: scale(1.25); } }
 body:not([data-state=draw]) #cnt { display: none; } .best { color: var(--gold); }
 
 /* 器を選ぶ・回す */
-#pick { position: fixed; inset: auto 0 max(18px, env(safe-area-inset-bottom)); } body:not([data-state=flick]) #pick { display: none; }
+#pick { position: fixed; inset: auto 0 max(18px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); } body:not([data-state=flick]) #pick { display: none; }
 #potName { color: var(--gold); font-size: 20px; line-height: 1.4; margin-bottom: 8px; text-shadow: 0 1px 8px #000; } #pots { display: flex; justify-content: center; gap: 6px; }
 #pots button { pointer-events: auto; width: 56px; height: 54px; border: 1px solid #ffffff26; border-radius: 4px; background: #120f0ea6; display: grid; place-items: center; } #pots svg { width: 32px; height: 30px; fill: none; stroke: #cfc4b3; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #pots [aria-pressed=true] { border-color: var(--gold); } #pots [aria-pressed=true] svg { stroke: var(--gold); }
-#turn { position: fixed; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 62px); left: 50%; transform: translateX(-50%); display: none; } #turn svg { width: 120px; fill: none; stroke: #e9dfcf; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; } .round[data-state=draw] #turn { display: block; }
+#turn { position: fixed; bottom: calc(max(28px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom))) + 62px); left: 50%; transform: translateX(-50%); display: none; } #turn svg { width: 120px; fill: none; stroke: #e9dfcf; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; } .round[data-state=draw] #turn { display: block; }
 
 /* 結果 */
 #result { justify-content: flex-end; align-items: center; } .panel { width: min(400px, 100%); text-align: center; }
@@ -87,6 +87,12 @@ ol { list-style: none; padding: 0; } ol li { display: grid; grid-template-column
 #langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; } #langs button { min-height: 48px; padding: 6px 12px; text-align: start; border-radius: 4px; font-size: 17px; } #langs [aria-current=true] { background: var(--gold); color: #1d1408; } #langs button:hover:not([aria-current=true]) { background: #ffffff12; }
 #dShare { width: min(340px, calc(100vw - 24px)); } #dShare .g { display: grid; gap: 8px; } #dShare .g > * { min-height: 50px; display: grid; place-items: center; border: 1px solid #ffffff30; border-radius: 4px; }
 #toast { position: fixed; z-index: 5; left: 50%; bottom: 14vh; transform: translateX(-50%); background: var(--paper); color: #1d1408; border-radius: 4px; padding: 10px 20px; opacity: 0; transition: opacity .2s; pointer-events: none; } #toast.in { opacity: 1; }
+
+/* 一時停止と、アプリだけの部分。.ads では、下のバナー広告（高さ50）の場所を空ける */
+#dPause { width: min(340px, calc(100vw - 24px)); text-align: center; } #dPause button { width: 100%; margin: 0; } #dPause .line { margin-top: 10px; } #dPause .x { border: 0; }
+.redo { width: 100%; min-height: 48px; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 16px; } .redo svg { flex: none; width: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+#appInfo { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; } #appInfo a, #appInfo button { color: var(--paper); text-decoration: underline; padding: 12px 0; font-size: 15px; }
+.ads { --ad: calc(62px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); } .ads #title, .ads #result { padding-bottom: var(--ad); } .ads :is(#dHow, #dPause) { margin-bottom: var(--ad); max-height: calc(100dvh - var(--ad) - 16px); }
 
 /* 横長の画面 */
 @media (min-aspect-ratio: 5/4) {

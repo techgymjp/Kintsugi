@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- アプリ名（ホーム画面） -->
+    <string name="app_name">Kintsugi Stroke</string>
+    <string name="title_activity_main">Kintsugi Stroke</string>
+    <string name="package_name">jp.techgym.kintsugi</string>
+    <string name="custom_url_scheme">jp.techgym.kintsugi</string>
+    <!-- AdMob のアプリ ID。いまは Google 公式のテスト用。本番の ID が届いたら差し替える -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

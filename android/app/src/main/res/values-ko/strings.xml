@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- アプリ名（ホーム画面） -->
+    <string name="app_name">금빛 한 획</string>
+    <string name="title_activity_main">금빛 한 획</string>
+</resources>

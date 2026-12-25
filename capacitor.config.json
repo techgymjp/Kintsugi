@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.kintsugi",
+  "appName": "Kintsugi Stroke",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#120f0e"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "kintsugi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "金継ぎ一筆：乾く前に金を蒔く3D器の修復ゲーム（Web / Android）",
+  "scripts": {
+    "stamp": "node tools/stamp.mjs",
+    "build:app": "node scripts/build-web.js --app",
+    "android:sync": "npm run build:app && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.2.1",
+    "@capacitor/android": "8.5.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.2"
+  }
+}

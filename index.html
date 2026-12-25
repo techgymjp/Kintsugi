@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="stylesheet" href="css/style.css?v=c55702dc">
-<link rel="modulepreload" href="js/config.js?v=c55702dc"><link rel="modulepreload" href="js/plate.js?v=c55702dc"><link rel="modulepreload" href="js/cracks.js?v=c55702dc"><link rel="modulepreload" href="js/vessels.js?v=c55702dc"><link rel="modulepreload" href="js/shelf.js?v=c55702dc"><link rel="modulepreload" href="js/render.js?v=c55702dc"><link rel="modulepreload" href="js/shaders.js?v=c55702dc"><link rel="modulepreload" href="js/audio.js?v=c55702dc"><link rel="modulepreload" href="js/i18n.js?v=c55702dc">
+<link rel="stylesheet" href="css/style.css?v=8f1e957b">
+<link rel="modulepreload" href="js/config.js?v=8f1e957b"><link rel="modulepreload" href="js/plate.js?v=8f1e957b"><link rel="modulepreload" href="js/cracks.js?v=8f1e957b"><link rel="modulepreload" href="js/vessels.js?v=8f1e957b"><link rel="modulepreload" href="js/shelf.js?v=8f1e957b"><link rel="modulepreload" href="js/render.js?v=8f1e957b"><link rel="modulepreload" href="js/shaders.js?v=8f1e957b"><link rel="modulepreload" href="js/audio.js?v=8f1e957b"><link rel="modulepreload" href="js/ads.js?v=8f1e957b"><link rel="modulepreload" href="js/i18n.js?v=8f1e957b">
 </head>
 <body data-state="load">
 <canvas id="gl"></canvas>
@@ -46,6 +46,7 @@
     <h2 id="rName"></h2>
     <dl id="rStats"></dl>
     <p id="rDay" class="day"></p>
+    <button id="bRedo" class="line redo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span data-t="redo"></span></button>
     <button id="bNext" class="main" data-t="next"></button>
     <div class="row"><button id="bAgain" class="line" data-t="again"></button><button id="bShare" class="line" data-t="share"></button></div>
     <div class="row"><button id="bShelf2" class="txt" data-t="shelf"></button><button id="bHome" class="txt" data-t="home"></button></div>
@@ -72,8 +73,11 @@
   <p class="pc" data-t="pc"></p>
   <ul class="tips"><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li><li data-t="tip5"></li><li data-t="tip6"></li><li data-t="tip7"></li></ul>
   <p class="note" data-t="note"></p>
+  <p id="appInfo" class="note" hidden><a id="privacy" target="_blank" rel="noopener" data-t="privacy"></a><button id="adSet" data-t="adset" hidden></button><span id="ver"></span></p>
   <button class="x" data-t="close"></button>
 </dialog>
+
+<dialog id="dPause" aria-labelledby="hPause"><h2 id="hPause" tabindex="-1" autofocus data-t="pause"></h2><button class="main x" data-t="resume"></button><button id="pHome" class="line" data-t="home"></button></dialog>
 
 <dialog id="dLang" aria-labelledby="hLang"><h2 id="hLang" tabindex="-1" autofocus data-t="lang"></h2><div id="langs"></div><button class="x" data-t="close"></button></dialog>
 
@@ -83,6 +87,6 @@
   <a class="btn" id="sX" target="_blank" rel="noopener">X</a><a class="btn" id="sF" target="_blank" rel="noopener">Facebook</a>
   <button id="sCopy" data-t="copy"></button><button id="sSave" data-t="save"></button></div><button class="x" data-t="close"></button></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=c55702dc"></script>
+<script type="module" src="js/main.js?v=8f1e957b"></script>
 </body>
 </html>

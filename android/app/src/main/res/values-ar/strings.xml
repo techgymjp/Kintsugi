@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- アプリ名（ホーム画面） -->
+    <string name="app_name">لمسة من ذهب</string>
+    <string name="title_activity_main">لمسة من ذهب</string>
+</resources>

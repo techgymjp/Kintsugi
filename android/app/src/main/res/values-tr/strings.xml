@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- アプリ名（ホーム画面） -->
+    <string name="app_name">Altın Fırça</string>
+    <string name="title_activity_main">Altın Fırça</string>
+</resources>

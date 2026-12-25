@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- アプリ名（ホーム画面） -->
+    <string name="app_name">সোনালি রেখা</string>
+    <string name="title_activity_main">সোনালি রেখা</string>
+</resources>

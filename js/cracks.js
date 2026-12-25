@@ -1,7 +1,7 @@
 // ひびの形を作る。はじいた場所・向き・強さが同じなら、同じ形になる。
 // ひびは「点（枝分かれや端）」と「線」のつながりとして持ち、最少の筆数を計算する。
-import { CRACKS } from './config.js?v=c55702dc';
-import { VESSELS } from './vessels.js?v=c55702dc';
+import { CRACKS } from './config.js?v=8f1e957b';
+import { VESSELS } from './vessels.js?v=8f1e957b';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2;
 const random = seed => { let s = (seed >>> 0) % 2147483646 + 1; return () => (s = (s * 48271) % 2147483647) / 2147483647; };
