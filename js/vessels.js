@@ -1,6 +1,6 @@
-// 5つの器の形。どれも「ろくろの回転体」で、表面の場所を2つの数 (a, b) で表す。
-//   disc … 上から見た円盤（皿・碗）。a,b は中心からの位置で、ふちが半径1
-//   tube … 側面を開いた帯（湯のみ・徳利）。a は角度、b は口=0 から底=1
+// 10の器の形。どれも「ろくろの回転体」で、表面の場所を2つの数 (a, b) で表す。
+//   disc … 上から見た円盤（皿・碗・鉢）。a,b は中心からの位置で、ふちが半径1
+//   tube … 側面を開いた帯（湯のみ・徳利・抹茶碗・そば猪口・花瓶・壺）。a は角度、b は口=0 から底=1
 // 漆・粉・ひびの計算は、すべてこの (a,b) と実際の3D位置 pos(a,b) だけを使う。
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k;
 export const EXT = 1.06, PN = 128;
@@ -64,7 +64,7 @@ class Vessel {
     for (let i = 1; i < P.length; i++) {
       const A = P[i - 1], B = P[i], dy = B.y - A.y;
       const test = t => {
-        if (!(t > 0 && t < T)) return; const x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t, r = Math.hypot(x, z);
+        if (!(t > 0 && t < T)) return; const x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t, r = Math.hypot(x, z); if (Math.abs(dy) >= 1e-5 && A.r + (B.r - A.r) / dy * (y - A.y) < -1e-6) return; // 円すいの裏返しの側は、器の面ではない
         const u = Math.abs(dy) > Math.abs(B.r - A.r) ? (y - A.y) / dy : (r - A.r) / (B.r - A.r || 1e-9); if (u < -1e-4 || u > 1.0001) return;
         T = t; const nr = -dy, ny = B.r - A.r, l = Math.hypot(nr, ny) || 1; best = { x, y, z, r, c: mix(A.c, B.c, u), nr: nr / l, ny: ny / l, side: B.side, paint: A.paint && B.paint };
       };
@@ -89,18 +89,30 @@ class Vessel {
 const dish = q => { const k = clamp((q - .5) / .5, 0, 1); return [q, .06 + .17 * k * k * (1.5 - .5 * k)]; };
 
 // glaze=うわぐすりの2色 pat=[種類(0無地 1輪 2縦じま), 値, 値, 値] light=光の位置 strip=ぬれた漆に映る明かりの向き
+// craze=貫入の濃さ wide=口が広く、口から底へV字に割れる側面の器（なければ、細い口から下りて胴で輪になる）
 // len=ひびの長さの範囲 power=割れやすさ（はじく強さへの掛け算と足し算） spill=はみ出しの幅（なければ共通の値）
 export const VESSELS = [
-  new Vessel({ id: 'dish', kind: 'disc', top: dish, th: .045, under: [[.99, .165, .99], [.9, .13, .9], [.62, .02, .62], [.6, 0, .6]], outer: 0,
+  new Vessel({ id: 'dish', kind: 'disc', craze: .16, top: dish, th: .045, under: [[.99, .165, .99], [.9, .13, .9], [.62, .02, .62], [.6, 0, .6]], outer: 0,
     glaze: [[.150, .205, .178], [.265, .325, .270]], pat: [0, 0, 0, 0], patC: [0, 0, 0], pitch: 62, calm: 55, light: [-1.7, 2.1, -1.5], strip: [-.62, .62, -.48], len: [1.6, 3.7], power: [.62, 0], shelf: { pitch: 84, size: .95 } }),
   new Vessel({ id: 'bowl', kind: 'disc', round: true, rings: 20, top: q => [.92 * Math.pow(q, .92), .15 + .66 * Math.pow(q, 2.5)], th: .05, outer: 1,
     under: [[.945, .70, .97], [.89, .54, .9], [.80, .37, .8], [.66, .22, .66], [.46, .115, .46], [.38, .10, .40], [.37, 0, .39], [.32, 0, .34]],
     glaze: [[.34, .31, .25], [.47, .44, .36]], pat: [2, 20, .22, 0], patC: [.10, .16, .24], pitch: 56, calm: 46, light: [-1.8, 2.5, 1.3], strip: [-.5, .8, .25], len: [1.9, 4.2], power: [.68, 0], shelf: { pitch: 30, size: 1.12 } }),
-  new Vessel({ id: 'cup', kind: 'tube', round: true, line: [[.50, 1.25], [.525, 1.0], [.54, .7], [.52, .38], [.46, .16], [.38, .06]], th: .045,
+  new Vessel({ id: 'cup', kind: 'tube', wide: true, round: true, line: [[.50, 1.25], [.525, 1.0], [.54, .7], [.52, .38], [.46, .16], [.38, .06]], th: .045,
     glaze: [[.30, .20, .125], [.42, .305, .20]], pat: [1, .13, .035, .24], patC: [.17, .095, .055], pitch: 20, calm: 20, light: [-2.0, 2.0, 2.3], strip: [-.62, .30, .72], len: [1.9, 4.3], power: [1, 0], shelf: { pitch: 13, size: 1.25 } }),
-  new Vessel({ id: 'flask', kind: 'tube', round: true, rings: 36, line: [[.215, 1.66], [.165, 1.56], [.135, 1.40], [.165, 1.22], [.33, 1.02], [.50, .74], [.53, .48], [.46, .20], [.38, .06]], th: .035,
+  new Vessel({ id: 'flask', kind: 'tube', craze: .10, round: true, rings: 36, line: [[.215, 1.66], [.165, 1.56], [.135, 1.40], [.165, 1.22], [.33, 1.02], [.50, .74], [.53, .48], [.46, .20], [.38, .06]], th: .035,
     glaze: [[.33, .335, .32], [.47, .47, .44]], pat: [1, .50, .012, .535], patC: [.10, .17, .27], pitch: 14, calm: 14, light: [-2.0, 2.2, 2.3], strip: [-.62, .30, .72], len: [1.9, 4.0], power: [1, 0], spill: .030, shelf: { pitch: 9, size: 1.15 } }),
   new Vessel({ id: 'platter', kind: 'disc', rings: 18, top: q => { const k = clamp((q - .62) / .38, 0, 1); return [1.25 * q, .07 + .15 * k * k * (3 - 2 * k)]; }, th: .05, under: [[1.24, .165, .99], [1.1, .12, .88], [.8, .02, .64], [.78, 0, .62]], outer: 0,
     glaze: [[.085, .145, .225], [.165, .245, .345]], pat: [1, .60, .010, .66], patC: [.50, .52, .50], pitch: 64, calm: 57, light: [-2.0, 2.5, -1.8], strip: [-.62, .62, -.48], len: [3.4, 5.4], power: [.55, .45], shelf: { pitch: 84, size: .94 } }),
+  new Vessel({ id: 'teabowl', kind: 'tube', wide: true, round: true, line: [[.645, .90], [.66, .72], [.66, .48], [.625, .26], [.55, .12], [.48, .06]], th: .055,
+    glaze: [[.028, .078, .045], [.085, .150, .072]], pat: [0, 0, 0, 0], patC: [0, 0, 0], pitch: 24, calm: 24, light: [-2.0, 2.0, 2.3], strip: [-.62, .30, .72], len: [1.6, 4.0], power: [1, 0], shelf: { pitch: 16, size: 1.15 } }),
+  new Vessel({ id: 'soba', kind: 'tube', wide: true, round: true, line: [[.56, 1.02], [.525, .76], [.48, .46], [.435, .18], [.42, .06]], th: .04,
+    glaze: [[.43, .45, .45], [.56, .58, .57]], pat: [2, 18, .30, 0], patC: [.055, .100, .235], pitch: 20, calm: 20, light: [-2.0, 2.0, 2.3], strip: [-.62, .30, .72], len: [1.6, 4.0], power: [1, 0], shelf: { pitch: 13, size: 1.1 } }),
+  new Vessel({ id: 'vase', kind: 'tube', round: true, rings: 36, line: [[.23, 1.72], [.18, 1.63], [.24, 1.52], [.46, 1.36], [.56, 1.14], [.53, .86], [.42, .50], [.35, .22], [.36, .06]], th: .035,
+    glaze: [[.045, .170, .200], [.120, .310, .330]], pat: [0, 0, 0, 0], patC: [0, 0, 0], craze: .10, pitch: 14, calm: 14, light: [-2.0, 2.2, 2.3], strip: [-.62, .30, .72], len: [1.9, 4.2], power: [1, 0], spill: .030, shelf: { pitch: 9, size: 1.2 } }),
+  new Vessel({ id: 'jar', kind: 'tube', round: true, rings: 32, line: [[.36, 1.30], [.33, 1.21], [.44, 1.12], [.64, .93], [.70, .68], [.62, .38], [.46, .16], [.38, .06]], th: .045,
+    glaze: [[.36, .215, .170], [.52, .350, .285]], pat: [0, 0, 0, 0], patC: [0, 0, 0], craze: .12, pitch: 16, calm: 16, light: [-2.0, 2.2, 2.3], strip: [-.62, .30, .72], len: [1.9, 4.6], power: [1, 0], spill: .035, shelf: { pitch: 10, size: 1.25 } }),
+  new Vessel({ id: 'basin', kind: 'disc', round: true, rings: 20, top: q => [1.14 * q, .13 + .42 * Math.pow(q, 2.6)], th: .055, outer: 1,
+    under: [[1.165, .45, .97], [1.06, .32, .9], [.90, .21, .8], [.70, .13, .66], [.56, .095, .5], [.54, 0, .45], [.48, 0, .4]],
+    glaze: [[.070, .034, .050], [.155, .082, .100]], pat: [1, .70, .012, .75], patC: [.46, .40, .36], pitch: 58, calm: 48, light: [-1.8, 2.5, 1.3], strip: [-.5, .8, .25], len: [2.4, 4.8], power: [.68, 0], shelf: { pitch: 34, size: 1.0 } }),
 ];
 export const byId = id => VESSELS.find(v => v.id === id) || VESSELS[0];

@@ -4,6 +4,7 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--ink); color: var(--paper); }
 body { font: 16px/1.6 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif", Georgia, serif; user-select: none; -webkit-user-select: none; position: fixed; inset: 0; }
+html:not(:lang(ja)) body { font-family: "Noto Serif", Georgia, "Times New Roman", serif; } /* 日本語の書体は、ロシア語などの字間が大きく空く */
 :lang(ko) body, html:lang(ko) body { font-family: "Apple SD Gothic Neo", "Noto Serif KR", "Noto Sans KR", serif; }
 html:lang(zh-Hant) body { font-family: "Songti TC", "Noto Serif TC", "PMingLiU", serif; }
 html:lang(ur) body { font-family: "Noto Nastaliq Urdu", "Geeza Pro", "Noto Naskh Arabic", serif; line-height: 1.9; }
@@ -12,7 +13,8 @@ button, a.btn { font: inherit; color: inherit; background: none; border: 0; curs
 button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .scr { position: fixed; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; padding: max(20px, var(--safe-area-inset-top, env(safe-area-inset-top))) max(20px, var(--safe-area-inset-right, env(safe-area-inset-right))) max(24px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom))) max(20px, var(--safe-area-inset-left, env(safe-area-inset-left))); display: flex; flex-direction: column; }
 [data-state=title] #title, [data-state=load] #title, [data-state=result] #result, [data-state=shelf] #shelf { opacity: 1; visibility: visible; }
-.scr button, .scr a { pointer-events: auto; }
+/* 押せるのは、いま表示している画面だけ（消えかけの画面のボタンは押せない） */
+:is([data-state=title], [data-state=load]) #title :is(button, a), [data-state=result] #result :is(button, a), [data-state=shelf] #shelf :is(button, a, #rackBox) { pointer-events: auto; }
 
 /* 題名 */
 #title { align-items: center; justify-content: space-between; text-align: center; }
@@ -31,7 +33,7 @@ html:lang(ur) #ttl, html:lang(ta) #ttl { line-height: 1.5; font-size: clamp(32px
 [data-state=load] .ready { visibility: hidden; } [data-state=load] #bStart { display: none; } body:not([data-state=load]) #loading { display: none; }
 
 /* 上の角の印 */
-.ico { width: 48px; height: 48px; display: grid; place-items: center; pointer-events: auto; } .ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ico { width: 48px; height: 48px; display: grid; place-items: center; } .ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #bMute { position: fixed; z-index: 3; top: max(8px, var(--safe-area-inset-top, env(safe-area-inset-top))); right: max(8px, var(--safe-area-inset-right, env(safe-area-inset-right))); } #bBack { position: fixed; z-index: 3; top: max(8px, var(--safe-area-inset-top, env(safe-area-inset-top))); left: max(8px, var(--safe-area-inset-left, env(safe-area-inset-left))); display: none; }
 .muted #bMute .on { display: none; } body:not(.muted) #bMute .off { display: none; }
 :is([data-state=flick], [data-state=fall], [data-state=draw], [data-state=swap], [data-state=dust], [data-state=blow]) #bBack { display: grid; }
@@ -49,7 +51,7 @@ body:not([data-state=draw]) #cnt { display: none; } .best { color: var(--gold); 
 
 /* 器を選ぶ・回す */
 #pick { position: fixed; inset: auto 0 max(18px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); } body:not([data-state=flick]) #pick { display: none; }
-#potName { color: var(--gold); font-size: 20px; line-height: 1.4; margin-bottom: 8px; text-shadow: 0 1px 8px #000; } #pots { display: flex; justify-content: center; gap: 6px; }
+#potName { color: var(--gold); font-size: 20px; line-height: 1.4; margin-bottom: 8px; text-shadow: 0 1px 8px #000; } #pots { display: grid; grid-template-columns: repeat(5, 56px); justify-content: center; gap: 6px; } @media (min-width: 640px) { #pots { grid-template-columns: repeat(10, 56px); } }
 #pots button { pointer-events: auto; width: 56px; height: 54px; border: 1px solid #ffffff26; border-radius: 4px; background: #120f0ea6; display: grid; place-items: center; } #pots svg { width: 32px; height: 30px; fill: none; stroke: #cfc4b3; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #pots [aria-pressed=true] { border-color: var(--gold); } #pots [aria-pressed=true] svg { stroke: var(--gold); }
 #turn { position: fixed; bottom: calc(max(28px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom))) + 62px); left: 50%; transform: translateX(-50%); display: none; } #turn svg { width: 120px; fill: none; stroke: #e9dfcf; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; } .round[data-state=draw] #turn { display: block; }
@@ -70,7 +72,7 @@ dt { font-size: 14px; line-height: 1.35; color: var(--dim); overflow-wrap: anywh
 
 /* 棚 */
 #shelf { background: linear-gradient(#17110e, #0f0c0b); align-items: center; } #shelf h2 { font-weight: 500; font-size: 26px; line-height: 48px; }
-#rackBox { pointer-events: auto; position: relative; flex: 1; min-height: 0; width: min(760px, 100%); overflow-y: auto; overscroll-behavior: contain; margin: 8px 0 14px; } [data-state=shelf] #rackBox { touch-action: pan-y; }
+#rackBox { position: relative; flex: 1; min-height: 0; width: min(760px, 100%); overflow-y: auto; overscroll-behavior: contain; margin: 8px 0 14px; } [data-state=shelf] #rackBox { touch-action: pan-y; }
 #rack { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 6px 12px; background: linear-gradient(90deg, #000a, #0000 8%, #0000 92%, #000a); }
 .slot { position: relative; aspect-ratio: 1 / 1.08; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 40px; background: linear-gradient(#0000, #3b2a1e99); box-shadow: 0 9px 0 #6d4b31, 0 10px 0 #8a6445 inset, 0 24px 0 #3a2619; box-shadow: 0 9px 0 #6d4b31, 0 24px 0 #38251a; }
 .slot img { display: block; margin-bottom: -2px; filter: drop-shadow(5px 5px 6px #000b); } .slot span { position: absolute; top: calc(100% + 8px); inset-inline: 2px; font-size: 12px; line-height: 16px; color: #d9c7ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
@@ -96,11 +98,11 @@ ol { list-style: none; padding: 0; } ol li { display: grid; grid-template-column
 
 /* 横長の画面 */
 @media (min-aspect-ratio: 5/4) {
-  #title { width: 46vw; justify-content: center; gap: 5vh; padding-inline: 4vw 0; right: auto; left: 0; } #title header { padding: 0; max-width: 100%; }
+  #title { width: 46vw; justify-content: center; gap: 5vh; padding-inline: 4vw 0; right: auto; left: 0; } #title .acts { width: min(300px, 100%); } #title header { padding: 0; max-width: 100%; }
   #ttl { font-size: clamp(30px, 5vw, 76px); } html:lang(ja) #ttl { font-size: clamp(40px, 6.4vw, 100px); } html:lang(ur) #ttl, html:lang(ta) #ttl { font-size: clamp(26px, 3.8vw, 58px); } #sub { font-size: clamp(15px, 1.8vw, 26px); }
   #result { width: 44vw; left: auto; right: 0; justify-content: center; }
 }
-@media (min-aspect-ratio: 5/4) and (max-height: 480px) { #title { gap: 10px; } #pots button { height: 44px; } #potName { margin-bottom: 4px; } #turn { display: none !important; } #result { padding-block: 8px; } .txt { min-height: 40px; } .main, .line { min-height: 48px; } dl { margin: 6px 0 10px; } #rName { font-size: 30px; } #hint { margin-top: 8px; font-size: 17px; } #toDust { bottom: 8px; left: auto; right: 12px; transform: none; } }
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) { #title { gap: 10px; } #pots button { height: 44px; } #potName { margin-bottom: 4px; } #turn { display: none !important; } #result { padding-block: 8px; } .txt { min-height: 40px; } .main, .line { min-height: 48px; } dl { margin: 6px 0 10px; } #rName { font-size: 24px; line-height: 1.2; } #result { width: max(44vw, 290px); padding-inline-end: 12px; } #result dl { margin: 4px 0 8px; } #result dd { font-size: 22px; } #result dt, #result #rMin { font-size: 12px; } #result :is(.main, .line) { min-height: 44px; font-size: 16px; padding: 4px 8px; } #result .txt { font-size: 15px; padding: 4px 6px; } #bNext { margin-bottom: 6px; } #hint { margin-top: 8px; font-size: 17px; } #toDust { bottom: 8px; left: auto; right: 12px; transform: none; } }
 @media (max-height: 620px) and (max-aspect-ratio: 5/4) { .acts { gap: 2px; } .main, .line { min-height: 48px; } #result { padding-bottom: 8px; } #result dl { margin: 2px 0 8px; } #rName { font-size: 28px; } #title header { padding-top: 4vh; } dd { font-size: 24px; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; } }
 @media (max-height: 700px) { .ads .main, .ads .line { min-height: 48px; } .ads #result dl { margin: 2px 0 6px; } .ads #result .day { margin-bottom: 6px; } }

@@ -1,8 +1,8 @@
 // 描画（WebGL2 を直接使う。外部ライブラリなし）
-import { CFG } from './config.js?v=bcbd1811';
-import * as S from './shaders.js?v=bcbd1811';
-import { TMAX } from './plate.js?v=bcbd1811';
-import { PN } from './vessels.js?v=bcbd1811';
+import { CFG } from './config.js?v=8c888169';
+import * as S from './shaders.js?v=8c888169';
+import { TMAX } from './plate.js?v=8c888169';
+import { PN } from './vessels.js?v=8c888169';
 
 const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -124,6 +124,12 @@ export class Renderer {
     const n = d * .2, F = d + 16, P = [1 / (FOV * asp), 0, 0, 0, 0, 1 / FOV, 0, 0, -k.sx, -k.sy, (F + n) / (n - F), -1, 0, 0, 2 * F * n / (n - F), 0];
     this.C = { eye, f, r, u, asp, d, M: mul(P, V) }; this.unit = 2 * FOV * d / innerHeight; // unit=画面の1画素が実寸でいくつか
   }
+  /** カメラを k に置いた時の、器の上端と下端（画面の画素） */
+  span(k) {
+    const keep = [this.cam, this.C, this.unit]; this.cam = { ...k, yaw: 0, shake: 0 }; this.camera(innerWidth, innerHeight); const M = this.C.M; let a = 1e9, b = -1e9; [this.cam, this.C, this.unit] = keep;
+    for (const q of this.piece.v.prof) for (const z of [-q.r, q.r]) { const y = (.5 - (M[5] * q.y + M[9] * z + M[13]) / (M[7] * q.y + M[11] * z + M[15]) / 2) * innerHeight; a = Math.min(a, y); b = Math.max(b, y); }
+    return [a, b];
+  }
   /** 画面の点 → 光線、器の表面（器の向きの座標）、または器の中心を通る面 */
   ray(cx, cy) {
     const { eye, f, r, u } = this.C, asp = innerWidth / innerHeight, a = (cx / innerWidth * 2 - 1 - this.cam.sx) * FOV * asp, b = (1 - cy / innerHeight * 2 - this.cam.sy) * FOV;
@@ -154,7 +160,7 @@ export class Renderer {
     const gl = this.gl, v = this.piece.v, u = this.use(this.prog.pot), m = this.meshes[v.id] || (this.meshes[v.id] = this.mesh(v.geo(this.mobile ? 80 : 128))), rot = turnM(this.rot);
     this.bind(0, this.tLac, u.uLac); this.bind(1, this.tCrack, u.uCrack); this.bind(2, this.tPow, u.uPow); this.bind(4, this.tPiece, u.uPieceT);
     gl.uniform4f(u.uTime, this.now, CFG.DRY, CFG.GLOSS_FADE, TMAX); gl.uniform4fv(u.uBlow, this.blow); gl.uniform1f(u.uFront, this.front); gl.uniform2f(u.uDull, CFG.DULL_FROM, CFG.DULL_TO); gl.uniform1f(u.uCrackT, this.crackT);
-    gl.uniform3fv(u.uG0, v.glaze[0]); gl.uniform3fv(u.uG1, v.glaze[1]); gl.uniform4fv(u.uPat, v.pat); gl.uniform3fv(u.uPatC, v.patC); gl.uniform2f(u.uNS, v.wrap ? 2 : 1, 1); gl.uniform4f(u.uKind, v.wrap ? 0 : 1, v.id === 'dish' ? .16 : v.id === 'flask' ? .10 : .0, v.wrap ? 1 : v.round ? .55 : 0, v.top_);
+    gl.uniform3fv(u.uG0, v.glaze[0]); gl.uniform3fv(u.uG1, v.glaze[1]); gl.uniform4fv(u.uPat, v.pat); gl.uniform3fv(u.uPatC, v.patC); gl.uniform2f(u.uNS, v.wrap ? 2 : 1, 1); gl.uniform4f(u.uKind, v.wrap ? 0 : 1, v.craze || 0, v.wrap ? 1 : v.round ? .55 : 0, v.top_);
     const list = this.parts || [{ id: 0, m: null }];
     gl.bindVertexArray(m.v); for (const q of list) { gl.uniformMatrix4fv(u.uM, false, q.m ? mul(q.m, rot) : rot); gl.uniform1f(u.uPiece, q.id); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); }
     if (list[0].id) { const w = this.use(this.prog.wall); gl.uniform3fv(w.uG1, v.glaze[1]); for (const q of list) { const k = this.mWall[q.id]; if (!k) continue; gl.uniformMatrix4fv(w.uM, false, mul(q.m, rot)); gl.bindVertexArray(k.v); gl.drawElements(gl.TRIANGLES, k.n, gl.UNSIGNED_SHORT, 0); } }

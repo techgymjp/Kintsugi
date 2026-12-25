@@ -1,12 +1,12 @@
-import { CFG } from './config.js?v=bcbd1811';
-import { Piece, smooth, d3 } from './plate.js?v=bcbd1811';
-import { VESSELS, byId, PN } from './vessels.js?v=bcbd1811';
-import { shatter, sample, daily as dailyOf } from './cracks.js?v=bcbd1811';
-import { Renderer, pose, turn } from './render.js?v=bcbd1811';
-import * as Shelf from './shelf.js?v=bcbd1811';
-import * as A from './audio.js?v=bcbd1811';
-import * as Ads from './ads.js?v=bcbd1811';
-import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=bcbd1811';
+import { CFG } from './config.js?v=8c888169';
+import { Piece, smooth, d3 } from './plate.js?v=8c888169';
+import { VESSELS, byId, PN } from './vessels.js?v=8c888169';
+import { shatter, sample, daily as dailyOf } from './cracks.js?v=8c888169';
+import { Renderer, pose, turn } from './render.js?v=8c888169';
+import * as Shelf from './shelf.js?v=8c888169';
+import * as A from './audio.js?v=8c888169';
+import * as Ads from './ads.js?v=8c888169';
+import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=8c888169';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], TAU = Math.PI * 2;
@@ -37,12 +37,12 @@ function applyLang(l) {
 }
 for (const [c, name] of LANGS) {
   const b = document.createElement('button'); b.textContent = name; b.dataset.c = c; b.lang = c;
-  b.onclick = () => { store.set('lang', c); applyLang(c); $('dLang').close(); };
+  b.onclick = () => { store.set('lang', c); applyLang(c); framing(); $('dLang').close(); };
   $('langs').append(b);
 }
 // 器を選ぶ印
-const ICON = { dish: 'M4 15c5 4 19 4 24 0M4 15h24', bowl: 'M5 10h22c0 9-5 13-8 13h-6c-3 0-8-4-8-13zM13 23v3h6v-3', cup: 'M9 7h14l-1 15c0 3-2 4-3 4h-6c-1 0-3-1-3-4z', flask: 'M13 4h6M14 4v6c0 3-5 4-5 10 0 4 2 6 4 6h6c2 0 4-2 4-6 0-6-5-7-5-10V4', platter: 'M1 14c6 7 24 7 30 0M1 14h30M9 14c3 2 11 2 14 0' };
-for (const v of VESSELS) { const b = document.createElement('button'); b.dataset.v = v.id; b.innerHTML = `<svg viewBox="0 0 32 30"><path d="${ICON[v.id]}"/></svg>`; b.onclick = () => { if (state !== 'flick') return; A.unlock(); A.play('tap', .5, 1.2); choose(v); go('flick'); }; $('pots').append(b); }
+const ICON = { dish: 'M4 15c5 4 19 4 24 0M4 15h24', bowl: 'M5 10h22c0 9-5 13-8 13h-6c-3 0-8-4-8-13zM13 23v3h6v-3', cup: 'M9 7h14l-1 15c0 3-2 4-3 4h-6c-1 0-3-1-3-4z', flask: 'M13 4h6M14 4v6c0 3-5 4-5 10 0 4 2 6 4 6h6c2 0 4-2 4-6 0-6-5-7-5-10V4', platter: 'M1 14c6 7 24 7 30 0M1 14h30M9 14c3 2 11 2 14 0', teabowl: 'M6 9h20v8c0 5-4 7-7 7h-6c-3 0-7-2-7-7zM12 24v2h8v-2', soba: 'M8 6h16l-3 20H11zM13 13l1 13M19 13l-1 13', vase: 'M13 3h6M14 3v3c-4 1-6 4-6 7 0 6 4 8 4 14h8c0-6 4-8 4-14 0-3-2-6-6-7V3', jar: 'M12 5h8M12 5v3c-5 1-8 5-8 9 0 5 4 9 8 9h8c4 0 8-4 8-9 0-4-3-8-8-9V5', basin: 'M2 11h28c0 8-8 11-11 11h-6c-3 0-11-3-11-11zM11 22v3h10v-3' };
+for (const v of VESSELS) { const b = document.createElement('button'); b.dataset.v = v.id; b.innerHTML = `<svg viewBox="0 0 32 30"><path d="${ICON[v.id]}"/></svg>`; b.onclick = e => { if (state !== 'flick' || again(e)) return; A.unlock(); A.play('tap', .5, 1.2); choose(v); go('flick'); }; $('pots').append(b); }
 function chips() { document.querySelectorAll('#pots button').forEach(b => { const on = b.dataset.v === cur.id; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t('v_' + b.dataset.v)); }); names(); }
 function names() { $('potName').textContent = potText(today ? { day: today.n, v: today.v.id } : { v: cur.id }); }
 function choose(v) { cur = v; store.set('vessel', v.id); chips(); }
@@ -90,9 +90,15 @@ let camT = { sx: 0, sy: 0, zoom: 1, pitch: 60 };
 function framing() {
   const w = wide(), short = clamp((innerWidth / innerHeight - .5) * 4, 0, .5), v = piece ? piece.v : cur; // 背の低い画面では器を小さく
   if (state === 'title' || state === 'load') camT = w ? { sx: .42, sy: 0, zoom: 1.02, pitch: v.calm } : { sx: 0, sy: .09 + short * .10, zoom: 1.10 + short * .95, pitch: v.calm };
-  else if (state === 'result') camT = w ? { sx: -.3, sy: 0, zoom: 1, pitch: v.calm } : { sx: 0, sy: .36 + short * .16, zoom: (v.wrap ? 1.25 : 1.12) + short * (v.wrap ? 1.9 : 1.15), pitch: v.calm };
-  else camT = { sx: 0, sy: state === 'flick' && !w ? .06 : v.wrap && !w ? .02 - short * .26 : 0, zoom: 1 + (v.wrap && !w ? short * .5 : 0), pitch: v.pitch };
+  else if (state === 'result') camT = w ? { sx: innerHeight <= 480 && innerWidth < 700 ? -.5 : -.3, sy: 0, zoom: innerHeight <= 480 && innerWidth < 700 ? 1.42 : 1, pitch: v.calm } : { sx: 0, sy: .36 + short * .16, zoom: (v.top_ > 1.5 ? 1.42 : v.wrap ? 1.25 : 1.12) + short * (v.wrap ? 1.9 : 1.15), pitch: v.calm };
+  else camT = { sx: 0, sy: state === 'flick' ? (w ? .03 : .09) : v.wrap && !w ? .02 - short * .26 : 0, zoom: 1 + (v.wrap && !w ? short * .5 : 0) + (state === 'flick' && v.top_ > 1.5 ? .12 : 0), pitch: v.pitch };
   if (Ads.hasBanner && !w && (state === 'title' || state === 'result')) { const up = (state === 'title' ? 34 : 38 + ($('bRedo').hidden ? 0 : 58) + ($('rDay').textContent ? 30 : 0)) / innerHeight; camT.sy += up; camT.zoom *= 1 + up * 2.2; } // 広告とやり直しのボタンの分だけ、器を上へ寄せる
+  if (!w && piece && (state === 'title' || state === 'result')) fit(...state === 'title' ? [document.querySelector('#title header').getBoundingClientRect().bottom + 6, $('title').querySelector('.acts').getBoundingClientRect().top - 6] : [50, $('rPot').getBoundingClientRect().top - 4]);
+}
+/** 器が文字に重なる時だけ、縦の a〜b（画素）に収まるように縮めて寄せる */
+function fit(a, b) {
+  if (b - a < 60) return; let [t, u] = R.span(camT); for (let i = 0; i < 3 && u - t > b - a; i++) { camT.zoom *= (u - t) / (b - a) * 1.01; [t, u] = R.span(camT); }
+  camT.sy += (u > b ? u - b : t < a ? t - a : 0) * 2 / innerHeight;
 }
 function fresh(crackT) { R.crackT = crackT; R.now = 0; R.blow = [1, 0, 0, 0]; R.front = -9; P.length = 0; }
 function go(s) {
@@ -139,7 +145,7 @@ function aim(cx, cy) {
 function around(cx, cy) { const h = R.pick(cx, cy); if (h) return { w: turn(h.p, R.rot), n: turn(h.n, R.rot) }; return { w: R.plane(cx, cy), n: piece.v.round ? R.C.f.map(v => -v) : [0, 1, 0] }; }
 const hover = h => { ptr.w = h.w; ptr.n = h.n; };
 
-cv.addEventListener('pointerdown', e => down(e));
+cv.addEventListener('pointerdown', e => { if (!again(e)) down(e); });
 function down(e) {
   if (ptr.id !== null && ptr.down || e.button) return;
   A.unlock(); ptr.id = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch {}
@@ -440,7 +446,10 @@ function openItem(it, u) {
 $('dItem').addEventListener('close', () => { offer = shelfOffer; });
 
 // ───────── ボタン ─────────
-const press = (id, f) => $(id).addEventListener('click', () => { A.unlock(); A.play('tap', .6); f(); });
+// 二度押しの2回目が、切り替わった次の画面に当たらないようにする
+let tap = { t: -1e9, x: 0, y: 0 }; const again = e => (e.type !== 'click' || e.detail) && e.timeStamp - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 24;
+const shown = el => { const s = el.closest('.scr'); return !s || s.id === (state === 'load' ? 'title' : state); };
+const press = (id, f) => $(id).addEventListener('click', e => { if (!shown(e.currentTarget)) return; tap = { t: e.timeStamp, x: e.clientX, y: e.clientY }; A.unlock(); A.play('tap', .6); f(); });
 // 広告を出す場面では、広告が閉じてから次へ進む。ウェブ版では、そのまますぐ進む
 let busy = false;
 const withAd = f => { if (busy) return; if (!Ads.available) return f(); busy = true; Ads.interstitial().catch(() => {}).then(() => { busy = false; f(); }); };

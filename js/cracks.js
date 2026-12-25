@@ -1,7 +1,7 @@
 // ひびの形を作る。はじいた場所・向き・強さが同じなら、同じ形になる。
 // ひびは「点（枝分かれや端）」と「線」のつながりとして持ち、最少の筆数を計算する。
-import { CRACKS } from './config.js?v=bcbd1811';
-import { VESSELS } from './vessels.js?v=bcbd1811';
+import { CRACKS } from './config.js?v=8c888169';
+import { VESSELS } from './vessels.js?v=8c888169';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2;
 const random = seed => { let s = (seed >>> 0) % 2147483646 + 1; return () => (s = (s * 48271) % 2147483647) / 2147483647; };
@@ -71,7 +71,7 @@ function attempt(hit, dir, s, rnd) {
   return { nodes, edges };
 }
 
-// 湯のみ・徳利：口から下りる長いひび。a=角度 b=口0〜底1。破片が1つは外れるように、輪になる所を作る
+// 側面の器：口から下りる長いひび。a=角度 b=口0〜底1。破片が1つは外れるように、輪になる所を作る
 function tube(v, a0, lean, s, rnd) {
   const nodes = [], edges = [], add = (a, b) => nodes.push([a, b]) - 1, R = .5, S = v.L, j = k => (rnd() - .5) * k;
   const line = (i, k, via = []) => { // 実寸に近い平面で折れ線を作って、戻す
@@ -79,7 +79,7 @@ function tube(v, a0, lean, s, rnd) {
     for (let q = 1; q < P.length; q++) out = out.concat(wander(P[q - 1], P[q], rnd, .05).slice(1));
     edges.push({ a: i, b: k, pts: refine(out, rnd).map(([a, b]) => [a / R, clamp(b / S, 0, 1)]) });
   };
-  if (v.id === 'cup') {
+  if (v.wide) {
     const w = 1.0 + rnd() * .7, l = add(a0 - w / 2, 0), r = add(a0 + w / 2 + j(.2), 0), m = add(a0 + lean * .25 + j(.3), .70 + rnd() * .14);
     const link = s > .72 && rnd() < .75, pl = link && add(nodes[l][0] * .55 + nodes[m][0] * .45, .34 + j(.08)), pr = link && add(nodes[r][0] * .55 + nodes[m][0] * .45, .34 + j(.08));
     if (link) { line(l, pl); line(pl, m); line(r, pr); line(pr, m); line(pl, pr); } else { line(l, m); line(r, m); }
@@ -105,7 +105,7 @@ function clean(v, { nodes, edges }) {
     const A = edges[i], B = edges[j], sh = [A.a, A.b].filter(n => n === B.a || n === B.b).map(n => N3[n]);
     for (const p of A.p3) for (const q of B.p3) {
       const d = dist3(p, q); if (d >= .13) continue; let near = 9; for (const n of sh) near = Math.min(near, dist3(p, n), dist3(q, n));
-      if (d < near * .5) return false;
+      if (d < near * .5 - 1e-9) return false; // ちょうど同じ時に、端末の計算の誤差で答えが分かれないように
     }
   }
   return true;
@@ -122,9 +122,10 @@ export function shatter(v, a, b, dx, dz, s) {
   }
   return { ...sample(v), fallback: true };
 }
+const TEN_FROM = 20814; // 2026-12-27。この日から、日替わりの器も10種類（それより前の日の器は変えない）
 /** 「今日の一椀」のひび。n=日の番号。同じ日なら、どの端末でも同じ形になる */
 export function daily(n) {
-  const rnd = random(Math.imul(n, 2654435761)), r4 = x => Math.round(x * 1e4) / 1e4, v = VESSELS[n * 2 % VESSELS.length]; for (let i = 0; i < 4; i++) rnd();
+  const rnd = random(Math.imul(n, 2654435761)), r4 = x => Math.round(x * 1e4) / 1e4, v = n < TEN_FROM ? VESSELS[n * 2 % 5] : VESSELS[n * 3 % 10]; for (let i = 0; i < 4; i++) rnd();
   const t = rnd() * TAU, q = rnd() * .5, d = rnd() * TAU, s = r4(.3 + rnd() * .65), hit = v.wrap ? [r4(t), r4(.25 + q)] : [r4(Math.cos(t) * q), r4(Math.sin(t) * q)];
   return { v, crack: shatter(v, ...hit, r4(Math.cos(d)), r4(Math.sin(d)), s) };
 }
