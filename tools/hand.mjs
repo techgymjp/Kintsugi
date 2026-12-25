@@ -1,0 +1,17 @@
+// テスト用の「手」。画面の中で動き、はじく・なぞる・こする・払うを、本物の指と同じ入口で行う
+import { trails } from './trails.mjs';
+export const hand = `(() => { const trails = ${trails.toString()}; let T = [], per = 0, wob = 0, type = 'touch', k = 0;
+const g = () => window.__g, R = () => g().R, v = () => g().piece().v, turn = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [c * p[0] - s * p[2], p[1], s * p[0] + c * p[2]]; }, X = (a, b) => R().project(turn(v().pos(a, b), R().rot)), d3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+const scr = (x, y) => { const w = v(); return R().project([x * w.hw, w.round ? w.cy + y * w.top_ / 2 : .1, w.round ? 0 : y * w.hw]); };
+/** 机をなでて、その場所が見える向きまで回す */
+const face = (a, b) => { const w = v(); if (!w.round) return; const [x, , z] = w.pos(a, b), want = (w.wrap ? Math.PI / 2 : -Math.PI / 2) - Math.atan2(z, x); let d = want - R().rot; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; if (Math.abs(d) < .25) return; const px = -d * w.hw / 1.25 / R().unit, y = innerHeight * .93, x0 = innerWidth / 2 - Math.sign(px) * innerWidth * .4, n = Math.ceil(Math.abs(px) / 14); let left = px, x1 = x0; g().ev('down', x1, y, type); for (let i = 0; i < n; i++) { g().tick(16); x1 += px / n; g().ev('move', x1, y, type); } g().tick(120); g().ev('move', x1 + .5, y, type); g().ev('up', x1, y, type); g().tick(300); };
+return window.__hand = {
+  trails, X, face,
+  flick(s, ty) { type = ty; const sp = 1.2 + s * 7.8, L = .3 / R().unit, n = Math.ceil(.3 / sp / .016) + 1, [x, y] = scr(.1, v().round && !v().wrap ? .15 : -.1); g().ev('down', x - L * .6, y, type); for (let i = 1; i <= n && g().s.state === 'flick'; i++) { g().tick(16); g().ev('move', x - L * .6 + L * 1.2 * i / n, y + L * .3 * i / n, type); } if (g().s.state === 'flick') g().ev('up', 0, 0, type); const c = g().crack; return g().s.state + ' 最少' + c.min + ' 長さ' + c.length.toFixed(2) + ' 破片' + g().piece().pieces.length; },
+  plan(ms, w, ty) { T = trails(g().crack); type = ty; wob = w; per = ms / T.reduce((s, l) => s + l.length, 0); },
+  line(l = T.shift(), speed) { if (!l || g().s.state !== 'draw') return false; const w = v(), P = l.map(c => w.pos(...c)), D = [0]; for (let i = 1; i < l.length; i++) D.push(D[i - 1] + d3(P[i], P[i - 1])); const len = D[D.length - 1], n = Math.max(4, Math.round(speed ? len / speed / .016 : per * l.length / 16));
+    const at = q => { const d = q * len; let i = 1; while (i < l.length - 1 && D[i] < d) i++; const u = (d - D[i - 1]) / (D[i] - D[i - 1] || 1), o = Math.sin(k += .13) * wob; return [l[i - 1][0] + (l[i][0] - l[i - 1][0]) * u + o * (w.wrap ? 2 : 1), Math.min(w.wrap ? .999 : 9, Math.max(w.wrap ? .001 : -9, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * u - o / w.L))]; };
+    face(...at(.003)); g().ev('down', ...X(...at(.003)), type); for (let i = 1; i <= n; i++) { g().tick(16); g().ev('move', ...X(...at(i / n * .994 + .003)), type); } g().ev('up', ...X(...at(.997)), type); if (g().s.state === 'draw') g().tick(150); return true; },
+  scrub(n, ty) { const at = i => scr(Math.sin(i / 13 * Math.PI) * .9, ((i / 90) % 2 < 1 ? (i / 90) % 1 : 1 - (i / 90) % 1) * 1.8 - .9); this.i ||= 0; if (!this.i) g().ev('down', ...at(0), ty); for (let e = this.i + n; this.i < e && g().s.state === 'dust';) { g().tick(16); g().ev('move', ...at(++this.i), ty); } if (g().s.state !== 'dust') this.i = 0; },
+  blow(ty) { const at = q => scr(-.6 + q * 1.3, .3 - q * .4); g().ev('down', ...at(0), ty); for (let i = 1; i < 9 && g().s.state === 'blow'; i++) { g().tick(16); g().ev('move', ...at(i / 8), ty); } },
+}; })()`;

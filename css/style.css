@@ -11,7 +11,7 @@ html:lang(ur) body { font-family: "Noto Nastaliq Urdu", "Geeza Pro", "Noto Naskh
 button, a.btn { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; touch-action: manipulation; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .scr { position: fixed; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); display: flex; flex-direction: column; }
-[data-state=title] #title, [data-state=load] #title, [data-state=result] #result { opacity: 1; visibility: visible; }
+[data-state=title] #title, [data-state=load] #title, [data-state=result] #result, [data-state=shelf] #shelf { opacity: 1; visibility: visible; }
 .scr button, .scr a { pointer-events: auto; }
 
 /* 題名 */
@@ -40,12 +40,19 @@ html:lang(ur) #ttl, html:lang(ta) #ttl { line-height: 1.5; font-size: clamp(32px
 #hud { position: fixed; inset: 0; pointer-events: none; text-align: center; padding: calc(max(8px, env(safe-area-inset-top)) + 21px) 64px 0; }
 #bar { height: 6px; max-width: 420px; margin: 0 auto; border-radius: 3px; background: #ffffff1f; overflow: hidden; direction: ltr; }
 #fill { display: block; height: 100%; background: linear-gradient(#8d8a88, #f7f3ee 35%, #57514d); transform-origin: left; } .late #fill { background: linear-gradient(#a3643c, #e79a62 35%, #6b3a1f); }
-:is([data-state=title], [data-state=load], [data-state=reveal], [data-state=result]) #hud { display: none; }
+:is([data-state=title], [data-state=load], [data-state=reveal], [data-state=result], [data-state=shelf]) #hud { display: none; }
 #hint { font-size: clamp(18px, 5vw, 24px); line-height: 1.45; margin: 22px -40px 0; opacity: 0; text-shadow: 0 1px 8px #000, 0 0 2px #000; text-wrap: balance; } #hint.in { animation: hin .4s both; } @keyframes hin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
 #toDust { position: fixed; bottom: max(28px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); pointer-events: auto; border: 1px solid var(--gold); color: var(--gold); background: #120f0ecc; border-radius: 4px; min-height: 52px; padding: 8px 28px; font-size: 18px; max-width: 86vw; }
 body:not([data-state=draw]) #toDust { display: none; }
 #cnt { display: inline-block; margin-top: 6px; font-size: 17px; line-height: 1.4; color: var(--gold); text-shadow: 0 1px 8px #000, 0 0 2px #000; } #cnt.over { color: #e79a62; } #cnt.pop { animation: pop .35s; } @keyframes pop { 40% { transform: scale(1.25); } }
 body:not([data-state=draw]) #cnt { display: none; } .best { color: var(--gold); }
+
+/* 器を選ぶ・回す */
+#pick { position: fixed; inset: auto 0 max(18px, env(safe-area-inset-bottom)); } body:not([data-state=flick]) #pick { display: none; }
+#potName { color: var(--gold); font-size: 20px; line-height: 1.4; margin-bottom: 8px; text-shadow: 0 1px 8px #000; } #pots { display: flex; justify-content: center; gap: 6px; }
+#pots button { pointer-events: auto; width: 56px; height: 54px; border: 1px solid #ffffff26; border-radius: 4px; background: #120f0ea6; display: grid; place-items: center; } #pots svg { width: 32px; height: 30px; fill: none; stroke: #cfc4b3; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#pots [aria-pressed=true] { border-color: var(--gold); } #pots [aria-pressed=true] svg { stroke: var(--gold); }
+#turn { position: fixed; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 62px); left: 50%; transform: translateX(-50%); display: none; } #turn svg { width: 120px; fill: none; stroke: #e9dfcf; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; } .round[data-state=draw] #turn { display: block; }
 
 /* 結果 */
 #result { justify-content: flex-end; align-items: center; } .panel { width: min(400px, 100%); text-align: center; }
@@ -53,6 +60,18 @@ body:not([data-state=draw]) #cnt { display: none; } .best { color: var(--gold); 
 dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 18px; } dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 dt { font-size: 14px; line-height: 1.35; color: var(--dim); overflow-wrap: anywhere; } dd { font-size: 28px; line-height: 1.3; } #rMin { font-size: 14px; color: var(--dim); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .line { border: 1px solid var(--gold); color: var(--gold); border-radius: 4px; min-height: 56px; padding: 8px 12px; font-size: 18px; line-height: 1.25; background: #120f0e99; } .row .main { font-size: 18px; padding: 8px 12px; }
+
+#bNext { margin-bottom: 10px; } .pot { color: var(--dim); font-size: 15px; line-height: 1.4; } #result dl { margin: 8px 0 14px; }
+
+/* 棚 */
+#shelf { background: linear-gradient(#17110e, #0f0c0b); align-items: center; } #shelf h2 { font-weight: 500; font-size: 26px; line-height: 48px; }
+#rackBox { pointer-events: auto; position: relative; flex: 1; min-height: 0; width: min(760px, 100%); overflow-y: auto; overscroll-behavior: contain; margin: 8px 0 14px; } [data-state=shelf] #rackBox { touch-action: pan-y; }
+#rack { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 6px 12px; background: linear-gradient(90deg, #000a, #0000 8%, #0000 92%, #000a); }
+.slot { position: relative; aspect-ratio: 1 / 1.08; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 40px; background: linear-gradient(#0000, #3b2a1e99); box-shadow: 0 9px 0 #6d4b31, 0 10px 0 #8a6445 inset, 0 24px 0 #3a2619; box-shadow: 0 9px 0 #6d4b31, 0 24px 0 #38251a; }
+.slot img { display: block; margin-bottom: -2px; filter: drop-shadow(5px 5px 6px #000b); } .slot span { position: absolute; top: calc(100% + 8px); inset-inline: 2px; font-size: 12px; line-height: 16px; color: #d9c7ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+@media (hover: hover) { button.slot:hover img { filter: drop-shadow(5px 5px 6px #000b) brightness(1.15); } } #empty { position: absolute; top: 34%; inset-inline: 0; text-align: center; padding: 0 24px; text-shadow: 0 1px 8px #000; }
+.foot { width: min(400px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .foot .main { font-size: 18px; } .foot .txt { grid-column: 1 / -1; } .foot .main:has(+ [hidden]) { grid-column: 1 / -1; }
+#dItem { text-align: center; width: min(380px, calc(100vw - 24px)); } #iImg { display: block; margin: 0 auto 10px; max-width: 86%; max-height: 44vh; filter: drop-shadow(0 8px 14px #000); } #dItem h2 { color: var(--gold); font-size: 32px; margin: 0; } #dItem .line { width: 100%; }
 
 /* 開く紙 */
 dialog { margin: auto; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); border: 0; border-radius: 6px; background: #1d1916; color: var(--paper); padding: 24px 22px; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 20px 80px #000; }
@@ -70,6 +89,6 @@ ol { list-style: none; padding: 0; } ol li { display: grid; grid-template-column
   #ttl { font-size: clamp(30px, 5vw, 76px); } html:lang(ja) #ttl { font-size: clamp(40px, 6.4vw, 100px); } html:lang(ur) #ttl, html:lang(ta) #ttl { font-size: clamp(26px, 3.8vw, 58px); } #sub { font-size: clamp(15px, 1.8vw, 26px); }
   #result { width: 44vw; left: auto; right: 0; justify-content: center; }
 }
-@media (min-aspect-ratio: 5/4) and (max-height: 480px) { #title { gap: 14px; } .main, .line { min-height: 48px; } dl { margin: 6px 0 10px; } #rName { font-size: 30px; } #hint { margin-top: 8px; font-size: 17px; } #toDust { bottom: 8px; left: auto; right: 12px; transform: none; } }
-@media (max-height: 620px) and (max-aspect-ratio: 5/4) { #title header { padding-top: 4vh; } dd { font-size: 24px; } }
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) { #title { gap: 10px; } #pots button { height: 44px; } #potName { margin-bottom: 4px; } #turn { display: none !important; } #result { padding-block: 8px; } .txt { min-height: 40px; } .main, .line { min-height: 48px; } dl { margin: 6px 0 10px; } #rName { font-size: 30px; } #hint { margin-top: 8px; font-size: 17px; } #toDust { bottom: 8px; left: auto; right: 12px; transform: none; } }
+@media (max-height: 620px) and (max-aspect-ratio: 5/4) { .acts { gap: 2px; } .main, .line { min-height: 48px; } #result { padding-bottom: 8px; } #result dl { margin: 2px 0 8px; } #rName { font-size: 28px; } #title header { padding-top: 4vh; } dd { font-size: 24px; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; } }

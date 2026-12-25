@@ -1,168 +1,129 @@
-// 皿の上の漆・粉・金の状態と、できばえの計算。描画には依存しない。
+// 器の表面の漆・粉・金の状態と、できばえの計算。描画には依存しない。
+// 距離はすべて、器の表面の3D位置で測る（どの形の器でも同じ計算で済む）。
 import { CFG } from './config.js';
+import { PN, VESSELS } from './vessels.js';
 import { sample } from './cracks.js';
-export const N = 512, PN = 128, EXT = 1.06, TMAX = 40;
-const SDK = 127 / 0.06;                       // 輪郭までの距離を1バイトに収める倍率
-const u2p = (v, n) => (v / EXT * .5 + .5) * n;
-const p2u = (p, n) => ((p + .5) / n * 2 - 1) * EXT;
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+export const TMAX = 40;
+const SDK = 127 / 0.06, CD = .06;             // 輪郭までの距離、ひびまでの距離を1バイトに収める幅
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2;
 export const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+export const d3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 
-export function height(r) { const k = clamp((r - .5) / .5, 0, 1); return .06 + .17 * k * k * (1.5 - .5 * k); }
-
-// いまの皿のひび。setCracks で入れ替わる
-export let LINES = [], SAMPLES = [], CRACK = null;
-export function setCracks(g) {
-  CRACK = g; LINES = g.lines; SAMPLES = [];   // SAMPLES はひびに沿った点（なぞれたかの判定に使う）
-  LINES.forEach(l => {
-    for (let i = 1; i < l.length; i++) {
-      const [ax, ay] = l[i - 1], [bx, by] = l[i], d = Math.hypot(bx - ax, by - ay), k = Math.max(1, Math.round(d / .01));
-      for (let j = 0; j < k; j++) SAMPLES.push([ax + (bx - ax) * j / k, ay + (by - ay) * j / k]);
+export class Piece {
+  constructor() { this.set(VESSELS[0], sample()); }
+  /** 器とひびを入れ替えて、新しくする */
+  set(v, g) {
+    const n = v.W * v.H;
+    if (this.v !== v) { this.lac = new Uint8Array(n * 4); this.cdist = new Uint8Array(n); this.pmap = new Uint8Array(n); this.pow = new Uint8Array(PN * PN); }
+    this.v = v; this.crack = g; this.samples = []; this.segs = [];
+    for (const l of g.lines) for (let i = 1; i < l.length; i++) {
+      const A = l[i - 1], B = l[i], p = v.pos(...A), q = v.pos(...B), k = Math.max(1, Math.round(d3(p, q) / .01)); this.segs.push([A, B, p, q]);
+      for (let j = 0; j < k; j++) { const a = A[0] + (B[0] - A[0]) * j / k, b = A[1] + (B[1] - A[1]) * j / k; this.samples.push({ a, b, p: v.pos(a, b) }); }
     }
-  });
-}
-
-export function nearestOnCrack(x, z) {
-  let best = 9, bx = x, bz = z;
-  for (const l of LINES) for (let i = 1; i < l.length; i++) {
-    const [ax, ay] = l[i - 1], dx = l[i][0] - ax, dy = l[i][1] - ay;
-    const t = clamp(((x - ax) * dx + (z - ay) * dy) / (dx * dx + dy * dy), 0, 1);
-    const qx = ax + dx * t, qz = ay + dy * t, d = Math.hypot(x - qx, z - qz);
-    if (d < best) { best = d; bx = qx; bz = qz; }
-  }
-  return [best, bx, bz];
-}
-
-// ひびまでの距離の画像
-export function crackMap() {
-  const a = new Uint8Array(N * N).fill(255), W = .15;
-  for (const l of LINES) for (let i = 1; i < l.length; i++) {
-    const [ax, ay] = l[i - 1], dx = l[i][0] - ax, dy = l[i][1] - ay, L2 = dx * dx + dy * dy || 1e-9;
-    const x0 = Math.max(0, u2p(Math.min(ax, ax + dx) - W, N) | 0), x1 = Math.min(N - 1, u2p(Math.max(ax, ax + dx) + W, N) | 0);
-    const y0 = Math.max(0, u2p(Math.min(ay, ay + dy) - W, N) | 0), y1 = Math.min(N - 1, u2p(Math.max(ay, ay + dy) + W, N) | 0);
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const px = p2u(x, N) - ax, py = p2u(y, N) - ay, t = clamp((px * dx + py * dy) / L2, 0, 1), ex = px - dx * t, ey = py - dy * t;
-      const d = Math.sqrt(ex * ex + ey * ey) / W * 255, k = y * N + x; if (d < a[k]) a[k] = d;
-    }
-  }
-  return a;
-}
-// ひびで区切られた破片に番号を付ける（1から）。割れて散る動きに使う
-function pieceMap(dist) {
-  const a = new Uint8Array(N * N), wall = .009 / .15 * 255, q = new Int32Array(N * N), pieces = []; let id = 0;
-  const inside = k => { const x = p2u(k % N, N), y = p2u(k / N | 0, N); return x * x + y * y < .99; };
-  for (let k0 = 0; k0 < N * N; k0 += 7) {
-    if (a[k0] || dist[k0] < wall || !inside(k0)) continue;
-    let h = 0, n = 0, sx = 0, sy = 0; id++; q[n++] = k0; a[k0] = id;
-    while (h < n) { const k = q[h++]; sx += k % N; sy += k / N | 0; for (const m of [k - 1, k + 1, k - N, k + N]) if (!a[m] && dist[m] >= wall && inside(m)) { a[m] = id; q[n++] = m; } }
-    if (n < N * N * .006) { for (let i = 0; i < n; i++) a[q[i]] = 0; id--; if (n < 8) continue; for (let i = 0; i < n; i++) a[q[i]] = 255; } // 小さすぎる所は隣に混ぜる
-    else pieces.push({ id, x: p2u(sx / n, N), z: p2u(sy / n, N), size: n / (N * N) });
-  }
-  let n = 0; for (let k = 0; k < N * N; k++) { if (a[k] === 255) a[k] = 0; if (a[k]) q[n++] = k; }
-  for (let h = 0; h < n; h++) { const k = q[h], x = k % N; for (const m of [x ? k - 1 : -1, x < N - 1 ? k + 1 : -1, k - N, k + N]) if (m >= 0 && m < N * N && !a[m]) { a[m] = a[k]; q[n++] = m; } }
-  return { map: a, pieces };
-}
-
-export class Plate {
-  constructor() {
-    this.lac = new Uint8Array(N * N * 4);     // R=輪郭 G=塗った時刻 B=厚さ A=金
-    this.pow = new Uint8Array(PN * PN);
-    this.setCracks(sample());
-  }
-  /** ひびを入れ替えて、皿を新しくする */
-  setCracks(g) {
-    setCracks(g); this.cdist = crackMap(); const p = pieceMap(this.cdist); this.pmap = p.map; this.pieces = p.pieces; this.crackDirty = true; this.clear();
+    this.crackMap(); this.pieceMap(); this.crackDirty = true; this.clear();
   }
   clear() {
-    this.lac.fill(0); this.pow.fill(0); this.painted = []; this.hit = new Uint8Array(SAMPLES.length); this.hits = 0;
-    this.strokes = 0; this.dirty = [0, 0, N - 1, N - 1]; this.powDirty = true;
+    this.lac.fill(0); this.pow.fill(0); this.painted = []; this.hit = new Uint8Array(this.samples.length); this.hits = 0;
+    this.strokes = 0; this.dirty = [0, 0, this.v.W - 1, this.v.H - 1]; this.powDirty = true;
   }
-  mark(x0, y0, x1, y1) {
-    const d = this.dirty; if (!d) this.dirty = [x0, y0, x1, y1];
-    else { d[0] = Math.min(d[0], x0); d[1] = Math.min(d[1], y0); d[2] = Math.max(d[2], x1); d[3] = Math.max(d[3], y1); }
+  /** 表面の点 (a,b) から実寸 r 以内にありうる画素を順に調べる。f(番号, x, y) */
+  near(a, b, r, f, W = this.v.W, H = this.v.H) {
+    const v = this.v, kx = W / v.W, ky = H / v.H, [cx, cy] = v.px(a, b), [wx, wy] = v.win(b, r), X = (cx + .5) * kx - .5, Y = (cy + .5) * ky - .5, hx = wx * kx + 1, hy = wy * ky + 1;
+    const x0 = Math.floor(X - hx), x1 = Math.min(Math.ceil(X + hx), x0 + W - 1), y0 = Math.max(0, Math.floor(Y - hy)), y1 = Math.min(H - 1, Math.ceil(Y + hy)); let wrapd = false;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let q = x; if (x < 0 || x >= W) { if (!v.wrap) continue; q = (x + W) % W; wrapd = true; } f(y * W + q, q, y); }
+    return [wrapd ? 0 : Math.max(0, x0), y0, wrapd ? W - 1 : Math.min(W - 1, x1), y1];
+  }
+  mark(m) { const d = this.dirty; if (!d) this.dirty = [...m]; else { d[0] = Math.min(d[0], m[0]); d[1] = Math.min(d[1], m[1]); d[2] = Math.max(d[2], m[2]); d[3] = Math.max(d[3], m[3]); } }
+  crackMap() {
+    const c = this.cdist.fill(255), P = this.v.P;
+    for (const [A, B, p, q] of this.segs) {
+      const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], L2 = dx * dx + dy * dy + dz * dz || 1e-9;
+      this.near((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, CD + Math.sqrt(L2) / 2, k => {
+        const x = P[k * 3] - p[0], y = P[k * 3 + 1] - p[1], z = P[k * 3 + 2] - p[2], t = clamp((x * dx + y * dy + z * dz) / L2, 0, 1), ex = x - dx * t, ey = y - dy * t, ez = z - dz * t, d = Math.sqrt(ex * ex + ey * ey + ez * ez) / CD * 255;
+        if (d < c[k]) c[k] = d;
+      });
+    }
+  }
+  // ひびで区切られた破片に番号を付ける（1から）。割れて散る動きに使う
+  pieceMap() {
+    const v = this.v, { W, H, P } = v, n = W * H, a = this.pmap.fill(0), dist = this.cdist, wall = .009 / CD * 255, q = new Int32Array(n), out = []; let id = 0;
+    const open = k => { if (dist[k] < wall) return false; if (v.wrap) return true; const [x, y] = v.ab(k % W, k / W | 0); return x * x + y * y < .99; };
+    const around = (k, f) => { const x = k % W; if (x) f(k - 1); else if (v.wrap) f(k + W - 1); if (x < W - 1) f(k + 1); else if (v.wrap) f(k - W + 1); if (k >= W) f(k - W); if (k < n - W) f(k + W); };
+    for (let k0 = 0; k0 < n; k0 += 7) {
+      if (a[k0] || !open(k0)) continue; let h = 0, m = 0, sx = 0, sy = 0, sz = 0; id++; q[m++] = k0; a[k0] = id;
+      while (h < m) { const k = q[h++]; sx += P[k * 3]; sy += P[k * 3 + 1]; sz += P[k * 3 + 2]; around(k, j => { if (!a[j] && open(j)) { a[j] = id; q[m++] = j; } }); }
+      if (m < n * .006) { for (let i = 0; i < m; i++) a[q[i]] = 255; id--; } else out.push({ id, c: [sx / m, sy / m, sz / m], size: m / n }); // 小さすぎる所は隣に混ぜる
+    }
+    let m = 0; for (let k = 0; k < n; k++) { if (a[k] === 255) a[k] = 0; if (a[k]) q[m++] = k; }
+    for (let h = 0; h < m; h++) { const k = q[h]; around(k, j => { if (!a[j]) { a[j] = a[k]; q[m++] = j; } }); }
+    this.pieces = out;
+  }
+  idAt(a, b) { const [x, y] = this.v.px(a, b); return this.pmap[clamp(Math.round(y), 0, this.v.H - 1) * this.v.W + clamp(Math.round(x), 0, this.v.W - 1)]; }
+  /** いちばん近いひびまでの距離と、その場所 */
+  nearest(p, a, b) {
+    let best = 9, A = a, B = b;
+    for (const [s, e, u, w] of this.segs) {
+      const dx = w[0] - u[0], dy = w[1] - u[1], dz = w[2] - u[2], t = clamp(((p[0] - u[0]) * dx + (p[1] - u[1]) * dy + (p[2] - u[2]) * dz) / (dx * dx + dy * dy + dz * dz || 1e-9), 0, 1), d = Math.hypot(p[0] - u[0] - dx * t, p[1] - u[1] - dy * t, p[2] - u[2] - dz * t);
+      if (d < best) { best = d; A = s[0] + (e[0] - s[0]) * t; B = s[1] + (e[1] - s[1]) * t; }
+    }
+    if (this.v.wrap) A += Math.round((a - A) / TAU) * TAU;
+    return [best, A, B];
   }
   /** 漆をひと押し置く。r=半幅 th=厚さ0..1 t=経過秒 */
-  stamp(x, z, r, th, t) {
-    const a = this.lac, pad = 5, rp = r / EXT * .5 * N + pad, cx = u2p(x, N) - .5, cy = u2p(z, N) - .5;
-    const x0 = Math.max(0, Math.floor(cx - rp)), x1 = Math.min(N - 1, Math.ceil(cx + rp));
-    const y0 = Math.max(0, Math.floor(cy - rp)), y1 = Math.min(N - 1, Math.ceil(cy + rp));
-    if (x1 < x0 || y1 < y0) return;
-    const T = Math.round(clamp(t / TMAX, 0, 1) * 255), B = Math.round(th * 255), px = EXT * 2 / N;
-    for (let y = y0; y <= y1; y++) for (let xx = x0; xx <= x1; xx++) {
-      const d = Math.hypot(xx - cx, y - cy) * px, v = clamp(Math.round(128 + (r - d) * SDK), 0, 255), k = (y * N + xx) * 4;
-      if (v < 100) continue;
-      const old = a[k];
-      if (old < 100) this.painted.push(k);
-      if (old < 128) { if (v > old) { a[k + 1] = T; a[k + 2] = Math.max(a[k + 2], B); } }
-      else if (v >= 128) {
-        // 重ね塗り：乾く時刻は変わらず、厚くなるだけ
-        a[k + 2] = Math.max(a[k + 2], T - a[k + 1] > 6 ? Math.min(255, B + 90) : B);
-      }
-      if (v > old) a[k] = v;
-    }
-    this.mark(x0, y0, x1, y1);
+  stamp(a, b, r, th, t) {
+    const L = this.lac, P = this.v.P, [px, py, pz] = this.v.pos(a, b), T = Math.round(clamp(t / TMAX, 0, 1) * 255), B = Math.round(th * 255);
+    this.mark(this.near(a, b, r + .016, i => {
+      const d = Math.hypot(P[i * 3] - px, P[i * 3 + 1] - py, P[i * 3 + 2] - pz), v = clamp(Math.round(128 + (r - d) * SDK), 0, 255), k = i * 4; if (v < 96) return;
+      const old = L[k]; if (old < 96) this.painted.push(k);
+      if (old < 128) { if (v > old) { L[k + 1] = T; L[k + 2] = Math.max(L[k + 2], B); } }
+      else if (v >= 128) L[k + 2] = Math.max(L[k + 2], T - L[k + 1] > 6 ? Math.min(255, B + 90) : B); // 重ね塗り：乾く時刻は変わらず、厚くなるだけ
+      if (v > old) L[k] = v;
+    }));
     const tol = CFG.TRACE_TOL + r * .5;
-    for (let i = 0; i < SAMPLES.length; i++) if (!this.hit[i]) {
-      const s = SAMPLES[i]; if (Math.abs(s[0] - x) < tol && Math.hypot(s[0] - x, s[1] - z) < tol) { this.hit[i] = 1; this.hits++; }
-    }
+    for (let i = 0; i < this.samples.length; i++) if (!this.hit[i]) { const s = this.samples[i].p; if (Math.abs(s[1] - py) < tol && Math.hypot(s[0] - px, s[1] - py, s[2] - pz) < tol) { this.hit[i] = 1; this.hits++; } }
   }
   /** その場所が、少し前に塗った漆の上か（描き直しの判定） */
-  painted_before(x, z, t) { const X = Math.round(u2p(x, N) - .5), Y = Math.round(u2p(z, N) - .5); if (X < 0 || Y < 0 || X >= N || Y >= N) return false; const k = (Y * N + X) * 4; return this.lac[k] >= 128 && t - this.lac[k + 1] / 255 * TMAX > 1; }
-  get traced() { return this.hits / SAMPLES.length; }
-  /** 粉をひと振り。ぬれている漆にだけ金が付く */
-  dust(x, z, t, R = CFG.DUST_R, amt = CFG.DUST_AMOUNT) {
-    const a = this.pow, rp = R / EXT * .5 * PN, cx = u2p(x, PN) - .5, cy = u2p(z, PN) - .5;
-    for (let y = Math.max(0, cy - rp | 0); y <= Math.min(PN - 1, cy + rp); y++)
-      for (let xx = Math.max(0, cx - rp | 0); xx <= Math.min(PN - 1, cx + rp); xx++) {
-        const d = Math.hypot(xx - cx, y - cy) / rp; if (d >= 1) continue;
-        const k = y * PN + xx; a[k] = Math.min(255, a[k] + (1 - d * d) * amt * 255);
-      }
+  painted_before(a, b, t) { const [x, y] = this.v.px(a, b), X = Math.round(x), Y = Math.round(y); if (X < 0 || Y < 0 || X >= this.v.W || Y >= this.v.H) return false; const k = (Y * this.v.W + X) * 4; return this.lac[k] >= 128 && t - this.lac[k + 1] / 255 * TMAX > 1; }
+  get traced() { return this.hits / this.samples.length; }
+  /** 粉をひと振り。p=3D位置（器の向き）。ぬれている漆にだけ金が付く */
+  dust(p, t, amt) {
+    const A = this.pow, Q = this.v.Q, R = this.v.round ? CFG.DUST_R_ROUND : CFG.DUST_R, ky = this.v.wrap ? .6 : 1;
+    for (let k = 0; k < A.length; k++) { const d = Math.hypot(Q[k * 3] - p[0], (Q[k * 3 + 1] - p[1]) * ky, Q[k * 3 + 2] - p[2]) / R; if (d < 1) A[k] = Math.min(255, A[k] + (1 - d * d) * amt * 255); }
     this.powDirty = true; this.stick(t);
   }
   stick(t, all) {
-    const a = this.lac; let ch = false;
+    const L = this.lac, { W, H } = this.v, sx = PN / W, sy = PN / H; let ch = false;
     for (const k of this.painted) {
-      const i = k >> 2, x = i % N, y = i / N | 0;
-      if (!all && this.pow[(y >> 2) * PN + (x >> 2)] < 60) continue;
-      const g = 255 * (1 - smooth(CFG.STICK_FADE, 1, (t - a[k + 1] / 255 * TMAX) / CFG.DRY));
-      if (g > a[k + 3]) { a[k + 3] = g; ch = true; }
+      const i = k >> 2; if (!all && this.pow[((i / W | 0) * sy | 0) * PN + ((i % W) * sx | 0)] < 60) continue;
+      const g = 255 * (1 - smooth(CFG.STICK_FADE, 1, (t - L[k + 1] / 255 * TMAX) / CFG.DRY)); if (g > L[k + 3]) { L[k + 3] = g; ch = true; }
     }
-    if (ch) this.mark(0, 0, N - 1, N - 1);
+    if (ch) this.mark([0, 0, W - 1, H - 1]);
   }
   coverage() {
     let n = 0, c = 0;
-    for (let y = 1; y < PN; y += 3) for (let x = 1; x < PN; x += 3) {
-      if (Math.hypot(p2u(x, PN), p2u(y, PN)) > .97) continue;
-      n++; if (this.pow[y * PN + x] > 165) c++;
-    }
+    for (let y = 1; y < PN; y += 3) for (let x = 1; x < PN; x += 3) { if (!this.v.wrap) { const [a, b] = this.v.ab(x, y, PN, PN); if (a * a + b * b > .94) continue; } n++; if (this.pow[y * PN + x] > 165) c++; }
     return c / n;
   }
-  /** 残りをならして、皿全体を覆う */
+  /** 残りをならして、器全体を覆う */
   settle(k) { for (let i = 0; i < this.pow.length; i++) this.pow[i] += (255 - this.pow[i]) * k; this.powDirty = true; }
 
   score() {
-    const a = this.lac, px = EXT * 2 / N; let gold = 0, dullN = 0;
-    const R = Math.ceil(CFG.TRACE_TOL / px);
-    for (const [x, z] of SAMPLES) {
-      const cx = Math.round(u2p(x, N) - .5), cy = Math.round(u2p(z, N) - .5); let best = 0, bd = 0, near = 1e9;
-      for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
-        const xx = cx + i, y = cy + j, d = i * i + j * j; if (xx < 0 || y < 0 || xx >= N || y >= N || d > R * R || d >= near) continue;
-        const k = (y * N + xx) * 4; if (a[k] < 128) continue;
-        near = d; best = a[k + 3] / 255; bd = smooth(CFG.DULL_FROM, CFG.DULL_TO, a[k + 2] / 255);
-      }
+    const L = this.lac, P = this.v.P, tol = CFG.TRACE_TOL, spill = this.v.spill || CFG.SPILL_TOL; let gold = 0, dullN = 0;
+    for (const s of this.samples) {
+      let near = tol, best = 0, bd = 0; const [x, y, z] = s.p;
+      this.near(s.a, s.b, tol, i => { const k = i * 4; if (L[k] < 128) return; const d = Math.hypot(P[i * 3] - x, P[i * 3 + 1] - y, P[i * 3 + 2] - z); if (d < near) { near = d; best = L[k + 3] / 255; bd = smooth(CFG.DULL_FROM, CFG.DULL_TO, L[k + 2] / 255); } });
       gold += best * (1 - .5 * bd); dullN += bd;
     }
-    let tot = 0, sp = 0;
-    for (const k of this.painted) if (a[k] >= 128) { tot++; if (this.cdist[k >> 2] * .15 / 255 > CFG.SPILL_TOL) sp++; }
-    const n = SAMPLES.length;
-    return { strokes: this.strokes, min: CRACK.min, gold: Math.round(gold / n * 100), spill: Math.round(tot ? sp / tot * 100 : 0), dull: dullN / n, traced: this.traced };
+    let tot = 0, sp = 0; for (const k of this.painted) if (L[k] >= 128) { tot++; if (this.cdist[k >> 2] * CD / 255 > spill) sp++; }
+    const n = this.samples.length;
+    return { v: this.v.id, strokes: this.strokes, min: this.crack.min, gold: Math.round(gold / n * 100), spill: Math.round(tot ? sp / tot * 100 : 0), dull: dullN / n, traced: this.traced };
   }
-  /** 題名の画面で見せる、直し終えた皿 */
+  /** 金の線がいちばん多い向き（角度） */
+  facing() { const L = this.lac, P = this.v.P; let x = 0, z = 0; for (let j = 0; j < this.painted.length; j += 5) { const k = this.painted[j], i = k >> 2; if (L[k + 3] > 60) { x += P[i * 3]; z += P[i * 3 + 2]; } } return Math.atan2(z, x); }
+  /** 直し終えた器にする（題名の画面用） */
   demo() {
-    this.setCracks(sample());
-    LINES.forEach(l => { for (let i = 1; i < l.length; i++) for (let j = 0; j < 8; j++) {
-      const q = j / 8; this.stamp(l[i - 1][0] + (l[i][0] - l[i - 1][0]) * q, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * q, .019 + .004 * Math.sin(i * .7), .4, 0);
-    } });
+    this.set(VESSELS[0], sample());
+    for (const l of this.crack.lines) for (let i = 1; i < l.length; i++) for (let j = 0; j < 8; j++) { const q = j / 8; this.stamp(l[i - 1][0] + (l[i][0] - l[i - 1][0]) * q, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * q, .018 + .004 * Math.sin(i * .7), .4, 0); }
     for (const k of this.painted) this.lac[k + 3] = 255;
   }
 }

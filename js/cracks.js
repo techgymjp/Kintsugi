@@ -1,10 +1,12 @@
 // ひびの形を作る。はじいた場所・向き・強さが同じなら、同じ形になる。
 // ひびは「点（枝分かれや端）」と「線」のつながりとして持ち、最少の筆数を計算する。
-import { CFG, CRACKS } from './config.js';
+import { CRACKS } from './config.js';
+import { VESSELS } from './vessels.js';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2;
 const random = seed => { let s = (seed >>> 0) % 2147483646 + 1; return () => (s = (s * 48271) % 2147483647) / 2147483647; };
-const len = p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
+const dist3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+const len = P => { let l = 0; for (let i = 1; i < P.length; i++) l += dist3(P[i], P[i - 1]); return l; }; // 実寸の長さ
 
 // 折れ線に、小さなぎざぎざを足す
 function refine(pts, rnd, it = 3) {
@@ -69,35 +71,62 @@ function attempt(hit, dir, s, rnd) {
   return { nodes, edges };
 }
 
+// 湯のみ・徳利：口から下りる長いひび。a=角度 b=口0〜底1。破片が1つは外れるように、輪になる所を作る
+function tube(v, a0, lean, s, rnd) {
+  const nodes = [], edges = [], add = (a, b) => nodes.push([a, b]) - 1, R = .5, S = v.L, j = k => (rnd() - .5) * k;
+  const line = (i, k, via = []) => { // 実寸に近い平面で折れ線を作って、戻す
+    const P = [nodes[i], ...via, nodes[k]].map(([a, b]) => [a * R, b * S]); let out = [P[0]];
+    for (let q = 1; q < P.length; q++) out = out.concat(wander(P[q - 1], P[q], rnd, .05).slice(1));
+    edges.push({ a: i, b: k, pts: refine(out, rnd).map(([a, b]) => [a / R, clamp(b / S, 0, 1)]) });
+  };
+  if (v.id === 'cup') {
+    const w = 1.0 + rnd() * .7, l = add(a0 - w / 2, 0), r = add(a0 + w / 2 + j(.2), 0), m = add(a0 + lean * .25 + j(.3), .70 + rnd() * .14);
+    const link = s > .72 && rnd() < .75, pl = link && add(nodes[l][0] * .55 + nodes[m][0] * .45, .34 + j(.08)), pr = link && add(nodes[r][0] * .55 + nodes[m][0] * .45, .34 + j(.08));
+    if (link) { line(l, pl); line(pl, m); line(r, pr); line(pr, m); line(pl, pr); } else { line(l, m); line(r, m); }
+    if (s > .25 && rnd() < .65) line(m, add(nodes[m][0] + lean * .3 + j(.3), 1));
+    if (s > .4) line(add(a0 + Math.PI + j(.9), 0), add(a0 + Math.PI + j(.9), .72 + rnd() * .28)); // 裏側の1本
+  } else {
+    const w = 1.5 + rnd() * .6, lip = add(a0, 0), sh = add(a0 + j(.4), .43 + rnd() * .05), m = add(a0 + lean * .2 + j(.3), .84 + rnd() * .05);
+    line(lip, sh); const far = s > .6; let left = null;
+    if (far) { left = add(a0 - w / 2, .64 + j(.05)); line(sh, left); line(left, m); } else line(sh, m, [[a0 - w / 2, .64 + j(.05)]]);
+    line(sh, m, [[a0 + w / 2, .64 + j(.05)]]);
+    if (s > .3 && rnd() < .7) line(m, add(nodes[m][0] + j(.4), 1));
+    if (far) line(left, add(a0 - w / 2 - 1.1 - rnd() * .6, .60 + j(.2)));
+  }
+  return { nodes, edges };
+}
+
 // 線どうしが近すぎると、どちらをなぞったか分からなくなるので作り直す
-function clean({ nodes, edges }) {
-  let L = 0;
-  for (const e of edges) { const l = len(e.pts); L += l; if (l < .2) return false; for (const p of e.pts.slice(1, -1)) if (Math.hypot(p[0], p[1]) > .985) return false; }
-  if (L < CFG.CRACK_MIN || L > CFG.CRACK_MAX) return false;
+function clean(v, { nodes, edges }) {
+  let L = 0; const N3 = nodes.map(n => v.pos(...n));
+  for (const e of edges) { e.p3 = e.pts.map(p => v.pos(...p)); const l = len(e.p3); L += l; if (l < .2) return false; if (!v.wrap) for (const p of e.pts.slice(1, -1)) if (Math.hypot(p[0], p[1]) > .985) return false; }
+  if (L < v.len[0] || L > v.len[1]) return false;
   for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
-    const A = edges[i], B = edges[j], sh = [A.a, A.b].filter(n => n === B.a || n === B.b).map(n => nodes[n]);
-    for (const p of A.pts) for (const q of B.pts) {
-      const near = Math.min(...sh.map(n => Math.min(Math.hypot(p[0] - n[0], p[1] - n[1]), Math.hypot(q[0] - n[0], q[1] - n[1]))), 9);
-      if (Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.min(.13, near * .5)) return false;
+    const A = edges[i], B = edges[j], sh = [A.a, A.b].filter(n => n === B.a || n === B.b).map(n => N3[n]);
+    for (const p of A.p3) for (const q of B.p3) {
+      const d = dist3(p, q); if (d >= .13) continue; let near = 9; for (const n of sh) near = Math.min(near, dist3(p, n), dist3(q, n));
+      if (d < near * .5) return false;
     }
   }
   return true;
 }
-const finish = (g, extra) => ({ ...g, ...extra, lines: g.edges.map(e => e.pts), min: minStrokes(g.nodes.length, g.edges), length: g.edges.reduce((s, e) => s + len(e.pts), 0) });
+const finish = (v, g, extra) => ({ nodes: g.nodes, edges: g.edges, ...extra, lines: g.edges.map(e => e.pts), min: minStrokes(g.nodes.length, g.edges), length: g.edges.reduce((s, e) => s + len(e.pts.map(p => v.pos(...p))), 0) });
 
-/** はじいて割る。x,z=場所 dx,dz=向き s=強さ0..1 */
-export function shatter(x, z, dx, dz, s) {
-  const seed = Math.abs(Math.round(x * 9973) * 7919 + Math.round(z * 9973) * 104729 + Math.round(Math.atan2(dz, dx) * 5000) * 31 + Math.round(s * 1000) * 13) % 2147483646;
-  const rnd = random(seed + 1), r = Math.hypot(x, z), k = r > .5 ? .5 / r : 1, hit = [x * k, z * k]; rnd(); rnd();
-  for (let i = 0; i < 400; i++) {
-    const g = attempt(hit, Math.atan2(dz, dx) + (i ? rnd() - .5 : 0) * Math.min(6, i * .05), i > 250 ? Math.min(s, .5) : s, rnd);
-    if (g && clean(g)) return finish(g, { hit, tries: i });
+/** はじいて割る。v=器 a,b=場所 dx,dz=向き s=強さ0..1 */
+export function shatter(v, a, b, dx, dz, s) {
+  const seed = Math.abs(Math.round(a * 9973) * 7919 + Math.round(b * 9973) * 104729 + Math.round(Math.atan2(dz, dx) * 5000) * 31 + Math.round(s * 1000) * 13) % 2147483646;
+  const rnd = random(seed + 1), r = Math.hypot(a, b), k = r > .5 ? .5 / r : 1, hit = v.wrap ? [a, clamp(b, .2, .8)] : [a * k, b * k]; rnd(); rnd(); s = s * v.power[0] + v.power[1];
+  for (let i = 0; i < 500; i++) {
+    const q = i > 300 ? Math.min(s, .5) : s, g = v.wrap ? tube(v, a, dx, q, rnd) : attempt(hit, Math.atan2(dz, dx) + (i ? rnd() - .5 : 0) * Math.min(6, i * .05), q, rnd);
+    if (g && clean(v, g)) return finish(v, g, { hit, tries: i });
   }
-  return { ...sample(), fallback: true };
+  return { ...sample(v), fallback: true };
 }
-/** 題名の画面で使う、決まったひび */
-export function sample() {
-  const rnd = random(77), nodes = [CRACKS[1][0], CRACKS[0][0], CRACKS[0][10], CRACKS[1][6]];
+/** 題名の画面などで使う、決まったひび */
+export function sample(v = VESSELS[0]) {
+  const rnd = random(77);
+  if (v.wrap) return finish(v, tube(v, Math.PI / 2, 0, .2, rnd), { hit: [Math.PI / 2, .5] });
+  const nodes = [CRACKS[1][0], CRACKS[0][0], CRACKS[0][10], CRACKS[1][6]];
   const edges = [{ a: 1, b: 0, pts: CRACKS[0].slice(0, 7) }, { a: 0, b: 2, pts: CRACKS[0].slice(6) }, { a: 0, b: 3, pts: CRACKS[1] }].map(e => ({ ...e, pts: refine(e.pts, rnd) }));
-  return finish({ nodes, edges }, { hit: nodes[0] });
+  return finish(v, { nodes, edges }, { hit: nodes[0] });
 }

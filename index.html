@@ -15,7 +15,7 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="stylesheet" href="css/style.css">
-<link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/plate.js"><link rel="modulepreload" href="js/cracks.js"><link rel="modulepreload" href="js/render.js"><link rel="modulepreload" href="js/shaders.js"><link rel="modulepreload" href="js/audio.js"><link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/plate.js"><link rel="modulepreload" href="js/cracks.js"><link rel="modulepreload" href="js/vessels.js"><link rel="modulepreload" href="js/shelf.js"><link rel="modulepreload" href="js/render.js"><link rel="modulepreload" href="js/shaders.js"><link rel="modulepreload" href="js/audio.js"><link rel="modulepreload" href="js/i18n.js">
 </head>
 <body data-state="load">
 <canvas id="gl"></canvas>
@@ -24,7 +24,9 @@
   <div id="bar" hidden><span id="fill"></span></div>
   <p id="hint" aria-live="polite"></p>
   <p id="cnt" hidden></p>
+  <div id="turn"><svg viewBox="0 0 120 34"><path d="M12 10c16 18 80 18 96 0M12 10l2 11M12 10l11 1M108 10l-2 11M108 10l-11 1"/></svg></div>
   <button id="toDust" data-t="toDust" hidden></button>
+  <div id="pick"><p id="potName"></p><div id="pots"></div></div>
 </div>
 
 <main id="title" class="scr">
@@ -32,6 +34,7 @@
   <div class="acts">
     <div id="loading"><span data-t="loading"></span><i><b id="lbar"></b></i></div>
     <button id="bStart" class="main" data-t="start"></button>
+    <button id="bShelf" class="txt ready" data-t="shelf"></button>
     <button id="bHow" class="txt ready" data-t="how"></button>
     <button id="bLang" class="ico ready" data-l="lang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button>
   </div>
@@ -39,15 +42,19 @@
 
 <section id="result" class="scr">
   <div class="panel">
+    <p id="rPot" class="pot"></p>
     <h2 id="rName"></h2>
-    <dl>
-      <div><dt><span data-t="strokes"></span><br><span id="rMin"></span></dt><dd id="rStrokes"></dd></div>
-      <div><dt data-t="gold"></dt><dd id="rGold"></dd></div>
-      <div><dt data-t="spill"></dt><dd id="rSpill"></dd></div>
-    </dl>
-    <div class="row"><button id="bAgain" class="main" data-t="again"></button><button id="bShare" class="line" data-t="share"></button></div>
-    <button id="bHome" class="txt" data-t="home"></button>
+    <dl id="rStats"></dl>
+    <button id="bNext" class="main" data-t="next"></button>
+    <div class="row"><button id="bAgain" class="line" data-t="again"></button><button id="bShare" class="line" data-t="share"></button></div>
+    <div class="row"><button id="bShelf2" class="txt" data-t="shelf"></button><button id="bHome" class="txt" data-t="home"></button></div>
   </div>
+</section>
+
+<section id="shelf" class="scr">
+  <h2 data-t="shelf"></h2>
+  <div id="rackBox"><div id="rack"></div><p id="empty" data-t="empty" hidden></p></div>
+  <div class="foot"><button id="bShelfPlay" class="main" data-t="start"></button><button id="bShelfShare" class="line" data-t="share"></button><button id="bShelfBack" class="txt" data-t="home"></button></div>
 </section>
 
 <button id="bBack" class="ico" data-l="home"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -62,12 +69,14 @@
     <li><svg viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="25" fill="#5d7069"/><path d="M16 12l6 11-3 7 13 7 3 12" stroke="#f0c25c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 20h24M36 28h20M47 14l7 6-7 6" stroke="#efe6d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="how3"></span></li>
   </ol>
   <p class="pc" data-t="pc"></p>
-  <ul class="tips"><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li><li data-t="tip5"></li></ul>
+  <ul class="tips"><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li><li data-t="tip5"></li><li data-t="tip6"></li></ul>
   <p class="note" data-t="note"></p>
   <button class="x" data-t="close"></button>
 </dialog>
 
 <dialog id="dLang" aria-labelledby="hLang"><h2 id="hLang" tabindex="-1" autofocus data-t="lang"></h2><div id="langs"></div><button class="x" data-t="close"></button></dialog>
+
+<dialog id="dItem" aria-labelledby="iName"><img id="iImg" alt=""><p id="iPot" class="pot"></p><h2 id="iName" tabindex="-1" autofocus></h2><dl id="iStats"></dl><button id="iShare" class="line" data-t="share"></button><button class="x" data-t="close"></button></dialog>
 
 <dialog id="dShare" aria-labelledby="hShare"><h2 id="hShare" tabindex="-1" autofocus data-t="share"></h2><div class="g">
   <a class="btn" id="sX" target="_blank" rel="noopener">X</a><a class="btn" id="sF" target="_blank" rel="noopener">Facebook</a>
