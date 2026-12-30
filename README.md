@@ -23,6 +23,7 @@
 | `scripts/build-web.js` | アプリに同梱するファイルを `www/` にまとめる |
 | `tools/test-app.mjs` | アプリだけの動き（広告の場面、一時停止、戻るボタン、やり直し、共有）の検査 |
 | `tools/make-icons.mjs` `tools/store-shots.mjs` | アイコンとストア用の画像を作る |
+| `tools/make-ogp.mjs` | シェア用の画像 `img/ogp.jpg` を作る（全言語共通、文字なし） |
 | `tools/play.mjs` `tools/hand.mjs` | 器を選んで自動で1回遊ぶテスト（Playwright） |
 | `tools/test-cracks.mjs` `tools/test-strokes.mjs` `tools/test-daily.mjs` | ひびの形、筆数の数え方（5器）、今日の一椀の検査 |
 
