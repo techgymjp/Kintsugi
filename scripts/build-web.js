@@ -10,6 +10,7 @@ cut('js/main.js', /\/\* test:start \*\/[\s\S]*?\/\* test:end \*\/\n?/g);
 cut('js/main.js', "const TEST = new URLSearchParams(location.search).has('test');", 'const TEST = false;');
 cut('index.html', /<meta (?:property="og:|name="twitter:).*\n/g);
 cut('index.html', /<link rel="apple-touch-icon".*\n/);
+cut('index.html', / *<p id="play">.*\n/); // Google Play への案内は、アプリの中では出さない
 
 // Google Play 用のビルドだけ、本番の広告を使う
 const mode = process.env.ADMOB_MODE === 'production' ? 'production' : 'test';

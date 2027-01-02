@@ -1,12 +1,12 @@
-import { CFG } from './config.js?v=ab984ed0';
-import { Piece, smooth, d3 } from './plate.js?v=ab984ed0';
-import { VESSELS, byId, PN } from './vessels.js?v=ab984ed0';
-import { shatter, sample, daily as dailyOf } from './cracks.js?v=ab984ed0';
-import { Renderer, pose, turn } from './render.js?v=ab984ed0';
-import * as Shelf from './shelf.js?v=ab984ed0';
-import * as A from './audio.js?v=ab984ed0';
-import * as Ads from './ads.js?v=ab984ed0';
-import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=ab984ed0';
+import { CFG } from './config.js?v=a60212d3';
+import { Piece, smooth, d3 } from './plate.js?v=a60212d3';
+import { VESSELS, byId, PN } from './vessels.js?v=a60212d3';
+import { shatter, sample, daily as dailyOf } from './cracks.js?v=a60212d3';
+import { Renderer, pose, turn } from './render.js?v=a60212d3';
+import * as Shelf from './shelf.js?v=a60212d3';
+import * as A from './audio.js?v=a60212d3';
+import * as Ads from './ads.js?v=a60212d3';
+import { t, setLang, detect, lang, LANGS, RTL, fullTitle } from './i18n.js?v=a60212d3';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], TAU = Math.PI * 2;

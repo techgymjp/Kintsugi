@@ -82,6 +82,7 @@ dt { font-size: 14px; line-height: 1.35; color: var(--dim); overflow-wrap: anywh
 
 /* 開く紙 */
 dialog { margin: auto; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); border: 0; border-radius: 6px; background: #1d1916; color: var(--paper); padding: 24px 22px; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 20px 80px #000; }
+#play { text-align: center; margin: 18px 0 4px; } #play a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 12px; border: 1px solid #a9843f; border-radius: 4px; color: var(--gold, #e5b255); font-size: 15px; line-height: 1.4; text-wrap: balance; text-decoration: none; }
 dialog::backdrop { background: #0a0807cc; } h2:focus { outline: none; } dialog h2 { font-weight: 500; font-size: 24px; line-height: 1.4; margin-bottom: 14px; }
 ol { list-style: none; padding: 0; } ol li { display: grid; grid-template-columns: 60px 1fr; gap: 14px; align-items: center; padding: 10px 0; font-size: 18px; line-height: 1.45; } ol svg { width: 60px; height: 60px; }
 .tips { padding: 14px 0 0; margin: 8px 0 0; list-style: none; border-top: 1px solid #ffffff1c; } .tips li { padding: 5px 0; font-size: 16px; } .pc { color: var(--gold); padding: 8px 0; } .mobile .pc { display: none; }
